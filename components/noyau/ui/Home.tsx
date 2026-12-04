@@ -13,6 +13,7 @@ import { Crosshairs } from "./Crosshairs";
 import { Marquee } from "./Marquee";
 import { NextPage } from "./NextPage";
 import { OutlineBand } from "./OutlineBand";
+import { ShapesField } from "./ShapesField";
 import { MediaSlot } from "./Media";
 import { Roll } from "./Roll";
 import { Scramble } from "./Scramble";
@@ -402,16 +403,21 @@ export function NoyauHome() {
       {/* ------------------------------------------------ contact */}
       <section ref={reg(6)} id="contact" className="relative min-h-[130svh]">
         <div className="sticky top-0 flex h-svh flex-col justify-end px-[var(--gutter)] pb-[var(--gutter)]">
+          <div className="absolute inset-x-0 bottom-[calc(var(--gutter)+3.2rem)] top-[45svh]">
+            <ShapesField />
+          </div>
+          <div className="relative mb-[26svh]">
           <p className="t-mono mb-6 opacity-60">Contact</p>
           <a
             href={PROFILE.contact[0].href ?? "#contact"}
             data-cursor="Écrire"
             data-scramble-root
-            className="skewy block text-[clamp(56px,13vw,220px)] font-[200] uppercase leading-[0.85] tracking-[-0.03em] [font-stretch:125%]"
+            className="skewy relative block text-[clamp(56px,13vw,220px)] font-[200] uppercase leading-[0.85] tracking-[-0.03em] [font-stretch:125%]"
           >
             <Split text="Écrire" />
           </a>
-          <div className="t-mono mt-10 flex flex-wrap justify-between gap-6 border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)] pt-5">
+          </div>
+          <div className="t-mono relative mt-10 flex flex-wrap justify-between gap-6 border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)] pt-5">
             {PROFILE.contact.map((c) =>
               c.href ? (
                 <a key={c.label} href={c.href} data-scramble-root className="hover:opacity-60">
