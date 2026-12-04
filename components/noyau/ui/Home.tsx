@@ -12,6 +12,7 @@ import { NSCENES, nlive } from "@/lib/noyau";
 import { Crosshairs } from "./Crosshairs";
 import { Marquee } from "./Marquee";
 import { NextPage } from "./NextPage";
+import { OutlineBand } from "./OutlineBand";
 import { MediaSlot } from "./Media";
 import { Roll } from "./Roll";
 import { Scramble } from "./Scramble";
@@ -72,6 +73,23 @@ export function NoyauHome() {
         if (y >= top - 1) s = i + smooth(holds[NSCENES[i].id] ?? 0.55, 1, (y - top) / h);
       });
       nlive.target = Math.min(s, NSCENES.length - 1);
+
+      // glissements latéraux : « exit » part sur le côté quand on quitte le
+      // héro ; sinon le bloc entre de côté puis se pose au centre de l'écran
+      if (!reduced) {
+        const vh = window.innerHeight;
+        document.querySelectorAll<HTMLElement>("[data-slide]").forEach((el) => {
+          const dir = el.dataset.slide === "left" ? -1 : 1;
+          let x: number;
+          if (el.dataset.slideMode === "exit") x = dir * Math.min(1.2, y / vh) * 45;
+          else {
+            const r = el.getBoundingClientRect();
+            const t = Math.min(1, Math.max(0, (r.top - vh * 0.35) / vh));
+            x = -dir * t * t * 38;
+          }
+          el.style.transform = `translate3d(${x.toFixed(2)}vw,0,0)`;
+        });
+      }
 
       // manifeste : les mots s'allument au fil du scroll
       const m = manif.current;
@@ -157,12 +175,12 @@ export function NoyauHome() {
           <Crosshairs />
         </div>
         <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[calc(var(--gutter)*1.1)] flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <p className="hero-type" aria-hidden="true">
+          <p className="hero-type" aria-hidden="true" data-slide="left" data-slide-mode="exit">
             <span className="hero-line"><span>Je suis Yanis</span></span>
             <span className="hero-line"><span>Ingénieur</span></span>
             <span className="hero-line"><span className="italic">Logiciel</span></span>
           </p>
-          <p className="hero-type md:text-right" aria-hidden="true">
+          <p className="hero-type md:text-right" aria-hidden="true" data-slide="right" data-slide-mode="exit">
             <span className="hero-line"><span className="italic">Sécurité, cloud</span></span>
             <span className="hero-line"><span className="italic">&amp; infrastructure</span></span>
           </p>
@@ -295,8 +313,9 @@ export function NoyauHome() {
       </section>
 
       {/* ------------------------------------------------ 04 expériences */}
-      <section ref={reg(4)} id="experiences" className="relative px-[var(--gutter)] py-[24svh]">
-        <div className="max-w-[min(62rem,60vw)] max-md:max-w-none">
+      <section ref={reg(4)} id="experiences" className="relative overflow-hidden px-[var(--gutter)] py-[24svh]">
+        <OutlineBand rows={["Parcours", "Terrain", "Équipes"]} />
+        <div className="relative z-[1] max-w-[min(62rem,60vw)] max-md:max-w-none" data-slide="left">
           <div className="flex items-baseline gap-5">
             <span className="outline-num text-[clamp(90px,15vw,240px)]">04</span>
             <span className="t-mono opacity-60">Parcours</span>
@@ -340,8 +359,9 @@ export function NoyauHome() {
       </section>
 
       {/* ------------------------------------------------ 05 autres */}
-      <section ref={reg(5)} id="autres" className="relative px-[var(--gutter)] py-[24svh]">
-        <div className="md:ml-auto md:max-w-[min(56rem,50vw)]">
+      <section ref={reg(5)} id="autres" className="relative overflow-hidden px-[var(--gutter)] py-[24svh]">
+        <OutlineBand rows={["Open source", "Recherche", "Compétition"]} />
+        <div className="relative z-[1] md:ml-auto md:max-w-[min(56rem,50vw)]" data-slide="right">
           <div className="flex items-baseline gap-5 md:flex-row-reverse">
             <span className="outline-num text-[clamp(90px,15vw,240px)]">05</span>
             <span className="t-mono opacity-60">Signaux</span>

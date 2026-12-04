@@ -243,6 +243,46 @@ void main() {
   outColor = vec4(uColor, a);
 }`;
 
+const SHARD_VERT = /* glsl */ `#version 300 es
+in vec2 aQ;
+uniform vec2 uView;
+uniform vec2 uPos;
+uniform float uAng;
+uniform float uLen;
+uniform float uWid;
+out vec2 vQ;
+void main() {
+  vQ = aQ;
+  vec2 dir = vec2(cos(uAng), sin(uAng));
+  vec2 nrm = vec2(-dir.y, dir.x);
+  vec2 px = uPos + dir * aQ.x * uLen + nrm * aQ.y * uWid * 1.6;
+  vec2 ndc = px / uView * 2.0 - 1.0;
+  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
+}`;
+
+const SHARD_FRAG = /* glsl */ `#version 300 es
+precision highp float;
+in vec2 vQ;
+uniform float uTime;
+uniform float uAlpha;
+out vec4 outColor;
+void main() {
+  float u = vQ.x;
+  float v = vQ.y * 1.6;
+  // profil d'éclat : effilé aux deux bouts, une arête brisée
+  float w = (1.0 - u * u) * (0.85 + 0.15 * sin(u * 5.0 + 1.3));
+  float edge = abs(v + 0.12 * u) - w * 0.9;
+  float aa = fwidth(edge) * 1.5;
+  float body = 1.0 - smoothstep(-aa, aa, edge);
+  if (body < 0.002) discard;
+  // irisation : le spectre glisse le long de l'éclat
+  vec3 spec = 0.5 + 0.5 * cos(6.2831 * (u * 0.55 + v * 0.3 + uTime * 0.12 + vec3(0.0, 0.33, 0.67)));
+  float core = exp(-pow(v / (0.16 * w + 0.03), 2.0));
+  float rim = smoothstep(-0.3, 0.0, edge);
+  vec3 col = spec * (0.55 + 0.6 * rim) + vec3(1.0) * core * 0.9;
+  outColor = vec4(col, body * uAlpha * (0.5 + 0.5 * max(core, rim)));
+}`;
+
 export function MediaLayer() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -295,6 +335,22 @@ export function MediaLayer() {
       mouse.y = e.clientY;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
+
+    /* ---- éclat de prisme ---- */
+    const sprog = gl.createProgram()!;
+    gl.attachShader(sprog, sh(gl.VERTEX_SHADER, SHARD_VERT));
+    gl.attachShader(sprog, sh(gl.FRAGMENT_SHADER, SHARD_FRAG));
+    gl.linkProgram(sprog);
+    const svao = gl.createVertexArray();
+    gl.bindVertexArray(svao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const sloc = gl.getAttribLocation(sprog, "aQ");
+    gl.enableVertexAttribArray(sloc);
+    gl.vertexAttribPointer(sloc, 2, gl.FLOAT, false, 0, 0);
+    const sn = ["uView", "uPos", "uAng", "uLen", "uWid", "uTime", "uAlpha"] as const;
+    const su = Object.fromEntries(sn.map((n) => [n, gl.getUniformLocation(sprog, n)])) as Record<(typeof sn)[number], WebGLUniformLocation | null>;
+    const shard = { x: -999, y: -999, ang: -0.9, len: 60, alpha: 0 };
 
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -419,6 +475,52 @@ export function MediaLayer() {
         gl.uniform1f(u.uRadius, Math.min(20, r.width * 0.04));
         gl.drawArrays(gl.TRIANGLES, 0, N * N * 6);
       });
+      /* ---- éclat : suit la souris avec un ressort, s'aligne sur le mouvement ---- */
+      {
+        let inZone = false;
+        if (mouse.x > -9000 && nlive.invert > 0.5) {
+          document.querySelectorAll("[data-prism]").forEach((z) => {
+            const r = z.getBoundingClientRect();
+            if (mouse.x >= r.left && mouse.x <= r.right && mouse.y >= r.top && mouse.y <= r.bottom) inZone = true;
+          });
+        }
+        if (shard.x < -900) {
+          shard.x = mouse.x;
+          shard.y = mouse.y;
+        }
+        const k = 1 - Math.exp(-9 * dt);
+        const dx = (mouse.x - shard.x) * k;
+        const dy = (mouse.y - shard.y) * k;
+        shard.x += dx;
+        shard.y += dy;
+        const speed = Math.hypot(dx, dy) / Math.max(dt, 1e-3);
+        if (speed > 40) {
+          // le grand axe se tourne vers la direction du mouvement, sans à-coup
+          const target = Math.atan2(dy, dx);
+          let d = target - shard.ang;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          shard.ang += d * (1 - Math.exp(-6 * dt));
+        } else if (!reduced) shard.ang += dt * 0.35;
+        shard.len += (Math.min(190, 82 + speed * 0.08) - shard.len) * (1 - Math.exp(-6 * dt));
+        shard.alpha += ((inZone ? 1 : 0) - shard.alpha) * (1 - Math.exp(-5 * dt));
+        if (shard.alpha > 0.01) {
+          gl.useProgram(sprog);
+          gl.bindVertexArray(svao);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          gl.uniform2f(su.uView, W, H);
+          gl.uniform2f(su.uPos, shard.x, shard.y);
+          gl.uniform1f(su.uAng, shard.ang);
+          gl.uniform1f(su.uLen, shard.len);
+          gl.uniform1f(su.uWid, 22);
+          gl.uniform1f(su.uTime, time);
+          gl.uniform1f(su.uAlpha, shard.alpha);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.useProgram(prog);
+          gl.bindVertexArray(vao);
+        }
+      }
+
       nlive.velocity = Math.max(nlive.velocity, Math.abs(vel) * 0.6);
       if (Math.abs(vel - lastWave) > 0.002) {
         lastWave = vel;
