@@ -89,7 +89,7 @@ export function Engine() {
     const loc = gl.getAttribLocation(prog, "aPos");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const names = ["uRes", "uTime", "uRot", "uPull", "uPulse", "uW", "uAgit", "uInvert", "uShift", "uZoom", "uText", "uRows", "uWordA", "uWordB", "uWordMix", "uCursor"] as const;
+    const names = ["uRes", "uTime", "uRot", "uPull", "uPulse", "uW", "uAgit", "uInvert", "uShift", "uZoom", "uText", "uRows", "uWordA", "uWordB", "uWordMix", "uCursor", "uBeam"] as const;
     const u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<(typeof names)[number], WebGLUniformLocation | null>;
 
     const params = new URLSearchParams(location.search);
@@ -101,7 +101,7 @@ export function Engine() {
 
     const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
     const rot = { yaw: 0, pitch: 0, vy: 0, vp: 0 };
-    const view = { s: nlive.target, inv: 0, shx: 0, shy: 0.02, zoom: 1, agit: 0, word: 0 };
+    const view = { s: nlive.target, inv: 1, shx: 0, shy: 0.16, zoom: 1.55, agit: 0, word: 0, beam: 1, dust: 1 };
     const w = [1, 0, 0, 0, 0];
     let time = 0;
     let last = performance.now();
@@ -184,12 +184,16 @@ export function Engine() {
       let shx = A.shift[0] + (B.shift[0] - A.shift[0]) * f;
       let shy = A.shift[1] + (B.shift[1] - A.shift[1]) * f;
       let zoom = A.zoom + (B.zoom - A.zoom) * f;
+      let beam = (A.beam ?? 0) + ((B.beam ?? 0) - (A.beam ?? 0)) * f;
+      let dust = (A.dust ?? 0) + ((B.dust ?? 0) - (A.dust ?? 0)) * f;
       if (focus) {
         state = focus.state;
         inv = focus.invert;
         shx = window.innerWidth > window.innerHeight ? -0.52 : 0;
         shy = window.innerWidth > window.innerHeight ? 0.22 : 0.3;
         zoom = 2.3;
+        beam = 0.4;
+        dust = 0.4;
       }
       const portrait = window.innerWidth < window.innerHeight;
       if (portrait) {
@@ -202,6 +206,9 @@ export function Engine() {
       view.shx = damp(view.shx, shx, L, dt);
       view.shy = damp(view.shy, shy, L, dt);
       view.zoom = damp(view.zoom, zoom, L, dt);
+      view.beam = damp(view.beam, beam, L, dt);
+      view.dust = damp(view.dust, dust, L, dt);
+      nlive.dust = view.dust;
       // le mot : fondu entre le mot de A et celui de B
       const wordA = f < 0.5 ? A.word : B.word;
       for (let k = 0; k < 5; k++) w[k] = damp(w[k], k === state ? 1 : 0, reduced ? 12 : 2.8, dt);
@@ -242,6 +249,7 @@ export function Engine() {
       gl.uniform1f(u.uInvert, view.inv);
       gl.uniform2f(u.uShift, view.shx, view.shy);
       gl.uniform1f(u.uZoom, view.zoom);
+      gl.uniform1f(u.uBeam, view.beam);
       // fondu de mot : au milieu d'une transition, on passe de l'un à l'autre
       const wf = Math.min(1, Math.max(0, (f - 0.35) / 0.3));
       gl.uniform1f(u.uWordA, A.word);

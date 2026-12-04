@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { sound } from "@/lib/sound";
 
 /**
  * Transition de page : un disque plein jaillit du curseur et couvre
@@ -31,6 +32,7 @@ export function TransitionLayer() {
         return;
       }
       pending.current = true;
+      sound.whoosh();
       const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20;
       d.style.transition = "none";
       d.style.clipPath = `circle(0px at ${x}px ${y}px)`;

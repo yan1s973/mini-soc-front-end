@@ -192,6 +192,50 @@ void main() {
   outColor = vec4(col, rounded(vUv) * show);
 }`;
 
+const DUST_VERT = /* glsl */ `#version 300 es
+in vec4 aSeed;            // x, y, profondeur, phase
+uniform vec2 uView;
+uniform float uTime;
+uniform vec2 uMouse;      // pixels
+uniform float uScroll;
+uniform float uDpr;
+uniform float uAmount;
+out float vAlpha;
+out float vBlur;
+void main() {
+  float depth = aSeed.z;                       // 0 loin, 1 tout près
+  float t = uTime * (0.012 + 0.02 * aSeed.w);
+  vec2 p = aSeed.xy;
+  p.y = fract(p.y - t - uScroll * 0.00005 * (0.3 + depth * 1.7));   // monte lentement, parallaxe au scroll
+  p.x += sin(uTime * 0.2 + aSeed.w * 6.28) * 0.01 * (0.5 + depth);
+  vec2 px = p * uView;
+  // les grains proches s'écartent du curseur
+  vec2 d = px - uMouse;
+  float r = length(d);
+  px += d / max(r, 1.0) * smoothstep(160.0, 0.0, r) * 60.0 * depth;
+  vec2 ndc = px / uView * 2.0 - 1.0;
+  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
+  // plus dense et plus lumineux dans l'axe du faisceau
+  float beam = exp(-pow((p.x - 0.5) / (0.1 + p.y * 0.3), 2.0));
+  vAlpha = (0.22 + 0.95 * beam) * (0.4 + 0.6 * depth) * uAmount;
+  vBlur = smoothstep(0.82, 1.0, depth);        // premier plan : bokeh flou
+  gl_PointSize = (1.2 + depth * depth * 4.0 + vBlur * 18.0) * uDpr;
+}`;
+
+const DUST_FRAG = /* glsl */ `#version 300 es
+precision highp float;
+in float vAlpha;
+in float vBlur;
+uniform vec3 uColor;
+out vec4 outColor;
+void main() {
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  float soft = mix(0.15, 1.0, vBlur);
+  float a = (1.0 - smoothstep(1.0 - soft, 1.0, r)) * vAlpha * mix(1.0, 0.25, vBlur);
+  if (a < 0.003) discard;
+  outColor = vec4(uColor, a);
+}`;
+
 export function MediaLayer() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -214,6 +258,39 @@ export function MediaLayer() {
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(prog);
+
+    /* ---- poussière ---- */
+    const dprog = gl.createProgram()!;
+    gl.attachShader(dprog, sh(gl.VERTEX_SHADER, DUST_VERT));
+    gl.attachShader(dprog, sh(gl.FRAGMENT_SHADER, DUST_FRAG));
+    gl.linkProgram(dprog);
+    const coarse = matchMedia("(pointer: coarse)").matches;
+    const COUNT = coarse ? 1400 : 3600;
+    const seeds = new Float32Array(COUNT * 4);
+    for (let i = 0; i < COUNT; i++) {
+      seeds[i * 4] = Math.random();
+      seeds[i * 4 + 1] = Math.random();
+      seeds[i * 4 + 2] = Math.pow(Math.random(), 2.2); // surtout du lointain, quelques grains proches
+      seeds[i * 4 + 3] = Math.random();
+    }
+    const dvao = gl.createVertexArray();
+    gl.bindVertexArray(dvao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+    const dloc = gl.getAttribLocation(dprog, "aSeed");
+    gl.enableVertexAttribArray(dloc);
+    gl.vertexAttribPointer(dloc, 4, gl.FLOAT, false, 0, 0);
+    const dn = ["uView", "uTime", "uMouse", "uScroll", "uDpr", "uAmount", "uColor"] as const;
+    const du = Object.fromEntries(dn.map((n) => [n, gl.getUniformLocation(dprog, n)])) as Record<(typeof dn)[number], WebGLUniformLocation | null>;
+    const mouse = { x: -9999, y: -9999 };
+    const onMove = (e: PointerEvent) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
     gl.useProgram(prog);
 
     // plaque subdivisée (pour l'ondulation)
@@ -294,6 +371,27 @@ export function MediaLayer() {
       lastY = y;
       vel += (target - vel) * (1 - Math.exp(-8 * dt));
 
+      // poussière d'abord : les vignettes passent devant
+      if (nlive.dust > 0.01 && !nlive.suspend) {
+        gl.useProgram(dprog);
+        gl.bindVertexArray(dvao);
+        gl.uniform2f(du.uView, W, H);
+        gl.uniform1f(du.uTime, time);
+        gl.uniform2f(du.uMouse, mouse.x, mouse.y);
+        gl.uniform1f(du.uScroll, y);
+        gl.uniform1f(du.uDpr, dpr);
+        gl.uniform1f(du.uAmount, nlive.dust * (reduced ? 0.5 : 1));
+        const c = 0.08 + 0.85 * nlive.invert; // grains clairs dans le noir, sombres dans le blanc
+        gl.uniform3f(du.uColor, c, c, c);
+        // dans le noir les grains s'additionnent à la lumière ; dans le blanc ils se posent
+        if (nlive.invert > 0.5) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.drawArrays(gl.POINTS, 0, COUNT);
+      }
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(prog);
+      gl.bindVertexArray(vao);
+
       gl.uniform2f(u.uView, W, H);
       gl.uniform1f(u.uVel, vel);
       gl.uniform1f(u.uTime, time);
@@ -320,6 +418,7 @@ export function MediaLayer() {
     return () => {
       notify = null;
       cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
     };
   }, []);
 

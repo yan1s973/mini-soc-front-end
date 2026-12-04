@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Certification } from "@/content/certifications";
+import { sound } from "@/lib/sound";
 
 /**
  * Certificat en volume : une carte épaisse (recto = image de la
@@ -250,6 +251,7 @@ export function CertViewer({ certs, index }: { certs: Certification[]; index: nu
         }
         st.next = i;
         st.flip = 0;
+        sound.whoosh();
       },
     };
 

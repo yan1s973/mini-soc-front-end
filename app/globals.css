@@ -216,8 +216,8 @@ body {
 /* NOYAU — noir & blanc                                                */
 /* ================================================================== */
 :root {
-  --bg: rgb(238 238 236);
-  --fg: rgb(14 14 14);
+  --bg: rgb(23 23 21);
+  --fg: rgb(236 236 236);
   --skew: 0;
 }
 html:has(.nz),
@@ -348,7 +348,7 @@ p.placeholder {
   -webkit-text-stroke: 1px currentColor;
 }
 .roll-b {
-  -webkit-text-stroke-color: var(--fg);
+  -webkit-text-stroke-color: var(--roll-stroke, var(--fg));
 }
 .roll-root:hover .roll-col > span,
 .roll-root:focus-visible .roll-col > span {
@@ -424,4 +424,121 @@ p.placeholder {
 }
 .xp[open] > div {
   animation: sheet-in 700ms cubic-bezier(0.4, 0, 0.1, 1) both;
+}
+
+
+/* ================================================================== */
+/* En-tête de studio : pilules, son, menu                              */
+/* ================================================================== */
+.pill-btn {
+  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1), background-color 400ms ease;
+}
+.pill-btn:hover {
+  transform: scale(1.04);
+}
+.pill-btn:active {
+  transform: scale(0.96);
+}
+/* pilule claire : le contour des lettres prend la couleur du texte */
+.pill-btn.bg-\[var\(--fg\)\],
+.menu-card {
+  --roll-stroke: var(--bg);
+}
+.pill-dot {
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.roll-root:hover .pill-dot {
+  transform: scale(1.8);
+}
+.pill-dots > span {
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.roll-root:hover .pill-dots > span:first-child {
+  transform: translateY(-3px);
+}
+.roll-root:hover .pill-dots > span:last-child {
+  transform: translateY(3px);
+}
+.pill-dots.is-open > span:first-child {
+  transform: translateX(4px) scale(1.2);
+}
+.pill-dots.is-open > span:last-child {
+  transform: translateX(-4px) scale(1.2);
+}
+
+.menu-panel {
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 0%, transparent);
+  transition: background-color 600ms ease;
+}
+.menu-panel.is-open {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+  backdrop-filter: blur(6px);
+}
+.menu-card {
+  clip-path: inset(0 0 100% 60% round 24px);
+  transition: clip-path 750ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+.menu-panel.is-open .menu-card {
+  clip-path: inset(0 0 0 0 round 24px);
+}
+.menu-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 500ms ease, transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.menu-panel.is-open .menu-item {
+  opacity: 1;
+  transform: none;
+}
+
+/* héro : grandes capitales, droit et italique mêlés */
+.hero-type {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-wide);
+  font-stretch: 100%;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(34px, 4.7vw, 92px);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+.hero-type .italic {
+  font-style: italic;
+  font-weight: 300;
+}
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+.hero-line > span {
+  display: inline-block;
+  transform: translateY(105%);
+  animation: hero-rise 1300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.hero-type .hero-line:nth-child(1) > span { animation-delay: 1.5s; }
+.hero-type .hero-line:nth-child(2) > span { animation-delay: 1.62s; }
+.hero-type .hero-line:nth-child(3) > span { animation-delay: 1.74s; }
+.hero-type + .hero-type .hero-line:nth-child(1) > span { animation-delay: 1.86s; }
+.hero-type + .hero-type .hero-line:nth-child(2) > span { animation-delay: 1.98s; }
+@keyframes hero-rise {
+  to {
+    transform: none;
+  }
+}
+.scroll-cue {
+  transform-origin: top;
+  animation: scroll-cue 2.4s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+@keyframes scroll-cue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+.nz :focus-visible {
+  outline-color: var(--fg);
 }

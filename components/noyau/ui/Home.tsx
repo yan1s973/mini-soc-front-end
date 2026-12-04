@@ -9,6 +9,7 @@ import { CHAPTERS, MANIFESTE } from "@/content/noyau";
 import { PROFILE } from "@/content/profile";
 import { codeOf, featured } from "@/content/projects";
 import { NSCENES, nlive } from "@/lib/noyau";
+import { Crosshairs } from "./Crosshairs";
 import { Marquee } from "./Marquee";
 import { MediaSlot } from "./Media";
 import { Roll } from "./Roll";
@@ -146,21 +147,23 @@ export function NoyauHome() {
   return (
     <main id="contenu" className="relative z-10 text-[var(--fg)]">
       {/* ------------------------------------------------ héro */}
-      <section ref={reg(0)} id="hero" className="relative h-svh">
+      <section ref={reg(0)} id="hero" className="relative h-svh overflow-hidden">
         <h1 className="sr-only">
           Yanis — {PROFILE.role} : {PROFILE.domains.join(", ")}
         </h1>
-        <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[var(--gutter)] flex items-end justify-between gap-8">
-          <p className="rise max-w-[19ch] text-[clamp(26px,3.3vw,52px)] font-[300] leading-[1.02] tracking-[-0.01em]">
-            <Split text="Logiciel, sécurité, infrastructure." />
-          </p>
-          <div className="t-mono hidden shrink-0 text-right opacity-70 md:block">
-            <p>{PROFILE.role}</p>
-            <p className="mt-1">Défiler — la matière change d&apos;état</p>
-          </div>
+        <div className="absolute inset-x-[var(--gutter)] top-[47%]">
+          <Crosshairs />
         </div>
-        <div className="t-mono pointer-events-none absolute left-1/2 top-[calc(var(--gutter)+2.2rem)] hidden -translate-x-1/2 opacity-60 md:block">
-          Bougez · cliquez
+        <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[calc(var(--gutter)*1.1)] flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+          <p className="hero-type" aria-hidden="true">
+            <span className="hero-line"><span>Je suis Yanis</span></span>
+            <span className="hero-line"><span>Ingénieur</span></span>
+            <span className="hero-line"><span className="italic">Logiciel</span></span>
+          </p>
+          <p className="hero-type md:text-right" aria-hidden="true">
+            <span className="hero-line"><span className="italic">Sécurité, cloud</span></span>
+            <span className="hero-line"><span className="italic">&amp; infrastructure</span></span>
+          </p>
         </div>
       </section>
 

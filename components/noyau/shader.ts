@@ -33,6 +33,7 @@ uniform float uWordA;
 uniform float uWordB;
 uniform float uWordMix;
 uniform vec2 uCursor;     // curseur en NDC (faille de la coque)
+uniform float uBeam;      // faisceau volumétrique
 
 vec3 HI;    // mur
 vec3 LO;    // sol / ombre
@@ -168,7 +169,7 @@ vec3 lights(vec3 rd) {
   float l = 0.0;
   l += smoothstep(0.78, 0.84, rd.y) * smoothstep(0.42, 0.34, abs(rd.x + 0.2)) * 2.2;
   l += smoothstep(0.82, 0.88, rd.x) * smoothstep(0.55, 0.45, abs(rd.y - 0.1)) * 1.6;
-  l += smoothstep(0.9, 0.95, -rd.x) * smoothstep(0.3, 0.2, abs(rd.y - 0.2)) * mix(0.32, 1.1, uInvert);
+  l += smoothstep(0.9, 0.95, -rd.x) * smoothstep(0.3, 0.2, abs(rd.y - 0.2)) * mix(0.32, 0.55, uInvert);
   // filet rasant derrière l'objet : un trait blanc sur le chrome
   l += smoothstep(0.9, 0.95, -rd.z) * smoothstep(0.06, 0.015, abs(rd.y + 0.05)) * mix(0.6, 1.4, uInvert);
   return vec3(l);
@@ -287,6 +288,21 @@ void main() {
 
     col = mix(inner, refl, fres) + lights(toW * reflect(lrd, n)) * 0.35 * fres;
     col = mix(col, INK, smoothstep(0.12, 0.0, ndv) * 0.3);
+  }
+
+  // faisceau : un cône de lumière tombe d'en haut sur l'objet, la brume
+  // au sol le prolonge. Il se lit surtout dans le studio noir.
+  {
+    vec2 bq = (frag - 0.5 * uRes) / min(uRes.x * 0.72, uRes.y) - uShift;
+    float topY = 0.62;
+    float k = clamp((topY - bq.y) / 1.2, 0.0, 1.0);          // 0 en haut, 1 en bas
+    float width = 0.05 + k * 0.42;
+    float cone = exp(-pow(bq.x / width, 2.0)) * smoothstep(0.0, 0.25, k);
+    float flick = 0.92 + 0.08 * sin(uTime * 0.7 + bq.y * 3.0);
+    float dust = 0.85 + 0.15 * hash(floor(frag * 0.25) + floor(uTime * 8.0));
+    float haze = exp(-pow((bq.y + 0.33) / 0.1, 2.0)) * exp(-pow(bq.x / 0.9, 2.0));
+    float b = (cone * 0.22 * flick * dust + haze * 0.1) * uBeam;
+    col += vec3(1.0) * b * mix(0.35, 1.0, uInvert);
   }
 
   // monochrome strict — on ne garde qu'un souffle de dispersion
