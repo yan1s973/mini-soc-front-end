@@ -5,6 +5,8 @@ import { CHAPTERS } from "@/content/noyau";
 import { codeOf, indexOf, relevesOf, type Releve } from "@/content/projects";
 import { nlive } from "@/lib/noyau";
 import { ArchDiagram } from "@/components/ui/ArchDiagram";
+import { HGallery } from "./HGallery";
+import { MediaSlot } from "./Media";
 import { Scramble } from "./Scramble";
 import { wipeTo } from "./Transition";
 
@@ -108,6 +110,13 @@ export function CaseStudy({ r }: { r: Releve }) {
           ))}
         </dl>
       </header>
+
+      {/* image d'en-tête, même matière WebGL que les vignettes */}
+      <div className="media-root px-[var(--gutter)] pb-[12svh]" data-cursor="Explorer">
+        <MediaSlot src={r.thumbnail} label={r.title ?? "Projet à venir"} code={code} className="aspect-[21/9] w-full max-md:aspect-[16/10]" />
+      </div>
+
+      <HGallery images={r.gallery?.length ? r.gallery : [null, null, null, null]} code={code} title={r.title ?? "Projet"} />
 
       <article className="relative bg-[var(--bg)] px-[var(--gutter)] pb-24">
         {sections.map(([label, body], k) => (

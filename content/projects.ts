@@ -45,6 +45,8 @@ export interface Releve {
   featured?: boolean;
   /** vignette : chemin dans /public, ex. "/projets/mon-projet.jpg" */
   thumbnail?: string | null;
+  /** captures de la galerie horizontale (chemins dans /public) */
+  gallery?: string[] | null;
 }
 
 const empty = (slug: string, discipline: DisciplineId): Releve => ({
