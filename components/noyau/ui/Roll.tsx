@@ -11,7 +11,7 @@ export function Roll({ text, className = "" }: { text: string; className?: strin
       {text.split(" ").map((word, wi) => (
         <span key={wi} className="roll-word" aria-hidden="true">
           {word.split("").map((c, ci) => (
-            <span key={ci} className="roll-col" style={{ transitionDelay: `${k++ * 16}ms` }}>
+            <span key={ci} className="roll-col" style={{ transitionDelay: `${k * 16}ms`, ["--i" as string]: k++ }}>
               <span className="roll-a">{c}</span>
               <span className="roll-b">{c}</span>
             </span>

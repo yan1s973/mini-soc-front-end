@@ -240,8 +240,9 @@ export function NoyauHome() {
                 <div className="mt-5 flex items-start justify-between gap-6">
                   <div>
                     <p className="t-mono opacity-60">{ch.title} • {r.year ?? "—"}</p>
-                    <p className="mt-2 text-[clamp(24px,2.6vw,44px)] uppercase leading-none tracking-[-0.01em] [font-stretch:120%]">
-                      <Roll text={r.title ?? "Projet à venir"} />
+                    <p className="mt-2 flex items-center text-[clamp(24px,2.6vw,44px)] uppercase leading-none tracking-[-0.01em] [font-stretch:120%]">
+                      <span className="arrow-in" aria-hidden="true">→</span>
+                      <Roll text={r.title ?? "Projet à venir"} className="wavy" />
                     </p>
                   </div>
                   <span className="t-mono mt-1 shrink-0 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1">

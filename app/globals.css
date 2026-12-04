@@ -542,3 +542,31 @@ p.placeholder {
 .nz :focus-visible {
   outline-color: var(--fg);
 }
+
+/* titres en vague : chaque lettre suit une sinusoïde dont l'amplitude
+   est la vitesse du scroll (--wave, écrite par la couche média) */
+.wavy .roll-col {
+  transform: translateY(calc(sin(var(--i) * 0.62rad) * var(--wave, 0) * 0.45em))
+    rotate(calc(cos(var(--i) * 0.62rad) * var(--wave, 0) * 9deg));
+  transition: transform 120ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wavy .roll-col {
+    transform: none;
+  }
+}
+/* la flèche entre devant le titre au survol */
+.arrow-in {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-0.4em);
+  transition: width 600ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease, transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.roll-root:hover .arrow-in,
+.roll-root:focus-visible .arrow-in {
+  width: 1.15em;
+  opacity: 1;
+  transform: none;
+}

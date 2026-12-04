@@ -121,7 +121,14 @@ void main() {
   vUv = aUv;
   vec2 p = uRect.xy + aUv * uRect.zw;
   // la plaque ondule avec la vitesse : le centre traîne derrière les bords
-  p.y += sin(aUv.x * 3.14159) * uVel * 0.06 * uRect.w;
+  // feuille souple : le centre traîne derrière les bords (courbure),
+  // chaque colonne s'incline vers l'extérieur (torsion), et la plaque
+  // s'étire un peu dans le sens du mouvement
+  float side = clamp(((uRect.x + uRect.z * 0.5) / uView.x) * 2.0 - 1.0, -1.0, 1.0);
+  p.y += sin(aUv.x * 3.14159) * uVel * 0.16 * uRect.w;
+  p.y += (aUv.x - 0.5) * side * uVel * 0.22 * uRect.w;
+  p.y += (aUv.y - 0.5) * abs(uVel) * 0.08 * uRect.w;
+  p.x += (aUv.y - 0.5) * uVel * 0.05 * uRect.w * side;
   // au survol, elle s'avance très légèrement
   p += (aUv - 0.5) * uRect.zw * 0.02 * uHover;
   vec2 ndc = (p / uView) * 2.0 - 1.0;
@@ -167,7 +174,7 @@ void main() {
   uv -= d / asp * lens * 0.22;
 
   vec2 tuv = cover(uv);
-  float shift = 0.004 * uHover + abs(uVel) * 0.02;
+  float shift = 0.004 * uHover + abs(uVel) * 0.009;
   vec3 col;
   col.r = texture(uTex, tuv + vec2(shift, 0.0)).r;
   col.g = texture(uTex, tuv).g;
@@ -351,6 +358,7 @@ export function MediaLayer() {
     let time = 0;
     let vel = 0;
     let lastY = window.scrollY;
+    let lastWave = 0;
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -412,6 +420,10 @@ export function MediaLayer() {
         gl.drawArrays(gl.TRIANGLES, 0, N * N * 6);
       });
       nlive.velocity = Math.max(nlive.velocity, Math.abs(vel) * 0.6);
+      if (Math.abs(vel - lastWave) > 0.002) {
+        lastWave = vel;
+        document.documentElement.style.setProperty("--wave", vel.toFixed(3));
+      }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
