@@ -14,7 +14,7 @@ import { Marquee } from "./Marquee";
 import { NextPage } from "./NextPage";
 import { OutlineBand } from "./OutlineBand";
 import { ShapesField } from "./ShapesField";
-import { MediaSlot } from "./Media";
+import { MediaSlot, SculptureSlot } from "./Media";
 import { Roll } from "./Roll";
 import { Scramble } from "./Scramble";
 import { wipeTo } from "./Transition";
@@ -191,6 +191,7 @@ export function NoyauHome() {
       {/* ------------------------------------------------ 01 profil */}
       <section ref={reg(1)} id="profil" className="relative min-h-[200svh]">
         <div className="sticky top-0 flex h-svh items-center px-[var(--gutter)]">
+          <SculptureSlot className="pointer-events-none absolute right-0 top-[8svh] h-[84svh] w-[46vw] max-md:inset-x-0 max-md:top-[6svh] max-md:h-[44svh] max-md:w-full" />
           <div ref={manif} className="max-w-[min(56rem,58vw)] max-md:max-w-none" style={{ ["--n" as string]: words.length }}>
             <p className="t-mono mb-8 flex gap-6 opacity-60">
               <span>01 — Profil</span>

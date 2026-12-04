@@ -27,7 +27,8 @@ export interface NScene {
 export const NSCENES: NScene[] = [
   // ouverture : studio noir, un faisceau tombe sur le galet, la poussière flotte
   { id: "hero", state: 0, invert: 1, shift: [0, 0.16], zoom: 1.55, word: 0, beam: 1, dust: 1 },
-  { id: "profil", state: 0, invert: 0, shift: [0.42, 0], zoom: 1.25, word: 0, beam: 0.2, dust: 0.35 },
+  // le galet s'éloigne : la sculpture de particules prend la scène
+  { id: "profil", state: 0, invert: 1, shift: [0.42, -0.75], zoom: 7, word: 0, beam: 0.55, dust: 0.4 },
   { id: "projets", state: 1, invert: 1, shift: [0.34, 0.3], zoom: 2.9, word: 1, beam: 0.5, dust: 0.6 },
   { id: "certifications", state: 1, invert: 0, shift: [0.38, 0], zoom: 1.05, word: 2, beam: 0.2, dust: 0.3 },
   { id: "experiences", state: 3, invert: 1, shift: [0.4, 0], zoom: 1.15, word: 3, beam: 0.2, dust: 0.3 },

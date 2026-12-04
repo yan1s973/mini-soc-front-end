@@ -31,6 +31,146 @@ interface Slot {
 const slots = new Set<Slot>();
 let notify: (() => void) | null = null;
 
+/** emplacement de la sculpture de particules (une seule à la fois) */
+let sculptEl: HTMLElement | null = null;
+export function SculptureSlot({ className = "" }: { className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    sculptEl = ref.current;
+    return () => {
+      if (sculptEl === ref.current) sculptEl = null;
+    };
+  }, []);
+  return <div ref={ref} className={className} aria-hidden="true" />;
+}
+
+/** Monogramme Y, grille 5 × 5 — le même que la transition. */
+const Y_CELLS: [number, number][] = [
+  [0, 0], [4, 0], [0, 1], [1, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3], [2, 4],
+];
+
+/** Points dans les blocs du Y, surtout sur leurs faces (forme nette). */
+function sculptPoints(count: number) {
+  const data = new Float32Array(count * 8); // cible xyz, départ xyz, graine, profondeur de coque
+  for (let i = 0; i < count; i++) {
+    const [cx, cy] = Y_CELLS[(Math.random() * Y_CELLS.length) | 0];
+    let x = Math.random();
+    let y = Math.random();
+    let z = Math.random();
+    // 70 % des points plaqués sur une face du bloc
+    const shell = Math.random() < 0.7;
+    if (shell) {
+      const f = (Math.random() * 3) | 0;
+      if (f === 0) x = Math.random() < 0.5 ? 0 : 1;
+      else if (f === 1) y = Math.random() < 0.5 ? 0 : 1;
+      else z = Math.random() < 0.5 ? 0 : 1;
+    }
+    const tx = ((cx + x) / 5 - 0.5) * 2;
+    const ty = -((cy + y) / 5 - 0.5) * 2;
+    const tz = (z - 0.5) * 0.42;
+    // départ : nuage diffus autour de la forme
+    const a = Math.random() * Math.PI * 2;
+    const b = Math.acos(2 * Math.random() - 1);
+    const r = 1.6 + Math.random() * 2.2;
+    data.set([tx, ty, tz, Math.sin(b) * Math.cos(a) * r, Math.cos(b) * r * 0.7, Math.sin(b) * Math.sin(a) * r, Math.random(), shell ? 1 : 0], i * 8);
+  }
+  return data;
+}
+
+const SCULPT_VERT = /* glsl */ `#version 300 es
+in vec3 aTarget;
+in vec3 aStart;
+in float aSeed;
+in float aShell;
+uniform vec2 uView;
+uniform vec4 uRect;     // zone à l'écran (px)
+uniform float uForm;    // 0 dispersé -> 1 assemblé
+uniform float uTime;
+uniform vec2 uMouse;    // px
+uniform vec2 uRot;      // lacet, tangage
+uniform float uDpr;
+out float vA;
+void main() {
+  float k = clamp(uForm * 1.5 - aSeed * 0.5, 0.0, 1.0);
+  k = k * k * (3.0 - 2.0 * k);
+  vec3 p = mix(aStart, aTarget, k);
+  // respiration : chaque grain dérive un peu, plus fort quand c'est dispersé
+  float t = uTime * (0.6 + aSeed);
+  p += vec3(sin(t + aSeed * 40.0), cos(t * 0.8 + aSeed * 17.0), sin(t * 0.7 + aSeed * 9.0)) * mix(0.09, 0.012, k);
+  // rotation
+  float cy = cos(uRot.x), sy = sin(uRot.x), cp = cos(uRot.y), sp = sin(uRot.y);
+  p = vec3(cy * p.x + sy * p.z, p.y, -sy * p.x + cy * p.z);
+  p = vec3(p.x, cp * p.y - sp * p.z, sp * p.y + cp * p.z);
+  // caméra à distance 3 : profondeur bornée, jamais de grain « dans l'objectif »
+  float persp = 3.0 / (3.0 + clamp(p.z, -1.6, 4.0));
+  float scale = min(uRect.z, uRect.w) * 0.3;
+  vec2 c = uRect.xy + uRect.zw * 0.5;
+  vec2 px = c + vec2(p.x, -p.y) * scale * persp;
+  // le curseur creuse la sculpture
+  vec2 d = px - uMouse;
+  float r = length(d);
+  px += d / max(r, 1.0) * smoothstep(130.0, 0.0, r) * 46.0;
+  vec2 ndc = px / uView * 2.0 - 1.0;
+  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
+  gl_PointSize = min(3.2, 1.0 + 1.1 * persp * persp + aShell * 0.4) * uDpr;
+  float twinkle = 0.75 + 0.25 * sin(uTime * 3.0 + aSeed * 60.0);
+  vA = (0.25 + 0.55 * aShell) * twinkle * min(persp, 1.4) * mix(0.35, 1.0, k) * smoothstep(0.0, 0.25, uForm + 0.15);
+}`;
+
+const SCULPT_FRAG = /* glsl */ `#version 300 es
+precision highp float;
+in float vA;
+out vec4 outColor;
+void main() {
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  float a = (1.0 - smoothstep(0.4, 1.0, r)) * vA;
+  if (a < 0.003) discard;
+  outColor = vec4(vec3(0.95), a);
+}`;
+
+const LINE_VERT = /* glsl */ `#version 300 es
+in vec3 aP;          // x, y (px), intensité
+uniform vec2 uView;
+out float vI;
+void main() {
+  vI = aP.z;
+  vec2 ndc = aP.xy / uView * 2.0 - 1.0;
+  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
+}`;
+const LINE_FRAG = /* glsl */ `#version 300 es
+precision highp float;
+in float vI;
+uniform float uAlpha;
+out vec4 outColor;
+void main() { outColor = vec4(vec3(0.92, 0.95, 1.0), vI * uAlpha); }`;
+
+/** Filaments : branches brisées qui partent de la base et rampent au sol. */
+function filaments(cx: number, cy: number, spread: number) {
+  const out: number[] = [];
+  const branch = (x: number, y: number, ang: number, len: number, depth: number, inten: number) => {
+    let px = x;
+    let py = y;
+    const n = Math.max(4, Math.round(len / 9));
+    for (let i = 0; i < n; i++) {
+      ang += (Math.random() - 0.5) * 0.9;
+      const nx = px + Math.cos(ang) * (len / n);
+      const ny = py + Math.sin(ang) * (len / n) * 0.35; // écrasé : rampe au sol
+      const fade = inten * (1 - i / n);
+      out.push(px, py, fade, nx, ny, fade * 0.92);
+      if (depth < 2 && Math.random() < 0.16) branch(nx, ny, ang + (Math.random() - 0.5) * 1.6, len * 0.45, depth + 1, fade * 0.8);
+      px = nx;
+      py = ny;
+    }
+  };
+  const count = 7;
+  for (let i = 0; i < count; i++) {
+    const side = i % 2 ? 1 : -1;
+    const ang = (side > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.7;
+    branch(cx + (Math.random() - 0.5) * spread * 0.2, cy, ang, spread * (0.35 + Math.random() * 0.45), 0, 0.55 + Math.random() * 0.45);
+  }
+  return new Float32Array(out);
+}
+
 export function MediaSlot({
   src,
   label,
@@ -336,6 +476,37 @@ export function MediaLayer() {
     };
     window.addEventListener("pointermove", onMove, { passive: true });
 
+    /* ---- sculpture de particules ---- */
+    const cprog = gl.createProgram()!;
+    gl.attachShader(cprog, sh(gl.VERTEX_SHADER, SCULPT_VERT));
+    gl.attachShader(cprog, sh(gl.FRAGMENT_SHADER, SCULPT_FRAG));
+    gl.linkProgram(cprog);
+    const SCOUNT = coarse ? 9000 : 24000;
+    const cvao = gl.createVertexArray();
+    gl.bindVertexArray(cvao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, sculptPoints(SCOUNT), gl.STATIC_DRAW);
+    ([["aTarget", 3, 0], ["aStart", 3, 12], ["aSeed", 1, 24], ["aShell", 1, 28]] as const).forEach(([n, size, off]) => {
+      const l = gl.getAttribLocation(cprog, n);
+      gl.enableVertexAttribArray(l);
+      gl.vertexAttribPointer(l, size, gl.FLOAT, false, 32, off);
+    });
+    const cn = ["uView", "uRect", "uForm", "uTime", "uMouse", "uRot", "uDpr"] as const;
+    const cu = Object.fromEntries(cn.map((n) => [n, gl.getUniformLocation(cprog, n)])) as Record<(typeof cn)[number], WebGLUniformLocation | null>;
+    const lprog = gl.createProgram()!;
+    gl.attachShader(lprog, sh(gl.VERTEX_SHADER, LINE_VERT));
+    gl.attachShader(lprog, sh(gl.FRAGMENT_SHADER, LINE_FRAG));
+    gl.linkProgram(lprog);
+    const lvao = gl.createVertexArray();
+    gl.bindVertexArray(lvao);
+    const lbuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, lbuf);
+    const lloc = gl.getAttribLocation(lprog, "aP");
+    gl.enableVertexAttribArray(lloc);
+    gl.vertexAttribPointer(lloc, 3, gl.FLOAT, false, 0, 0);
+    const lu = { view: gl.getUniformLocation(lprog, "uView"), alpha: gl.getUniformLocation(lprog, "uAlpha") };
+    const sculpt = { form: 0, yaw: 0, pitch: 0, nextBolt: 0, lineCount: 0 };
+
     /* ---- éclat de prisme ---- */
     const sprog = gl.createProgram()!;
     gl.attachShader(sprog, sh(gl.VERTEX_SHADER, SHARD_VERT));
@@ -452,6 +623,46 @@ export function MediaLayer() {
         else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.drawArrays(gl.POINTS, 0, COUNT);
       }
+      /* ---- sculpture : se rassemble quand son emplacement est au centre ---- */
+      if (sculptEl && !nlive.suspend) {
+        const r = sculptEl.getBoundingClientRect();
+        const off = Math.abs(r.top + r.height / 2 - H / 2) / H;
+        const target = 1 - Math.min(1, Math.max(0, (off - 0.12) / 0.5));
+        sculpt.form += (target - sculpt.form) * (1 - Math.exp(-(reduced ? 10 : 2.2) * dt));
+        sculpt.yaw += ((reduced ? 0 : Math.sin(time * 0.25) * 0.55) + ((mouse.x / W) * 2 - 1) * 0.28 - sculpt.yaw) * (1 - Math.exp(-3 * dt));
+        sculpt.pitch += ((-((mouse.y / H) * 2 - 1)) * 0.22 + 0.08 - sculpt.pitch) * (1 - Math.exp(-3 * dt));
+        if (sculpt.form > 0.01 && r.bottom > -100 && r.top < H + 100) {
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          gl.useProgram(cprog);
+          gl.bindVertexArray(cvao);
+          gl.uniform2f(cu.uView, W, H);
+          gl.uniform4f(cu.uRect, r.left, r.top, r.width, r.height);
+          gl.uniform1f(cu.uForm, sculpt.form);
+          gl.uniform1f(cu.uTime, time);
+          gl.uniform2f(cu.uMouse, mouse.x, mouse.y);
+          gl.uniform2f(cu.uRot, sculpt.yaw, sculpt.pitch);
+          gl.uniform1f(cu.uDpr, dpr);
+          gl.drawArrays(gl.POINTS, 0, SCOUNT);
+          // filaments : régénérés par à-coups, comme des décharges
+          if (!reduced && time > sculpt.nextBolt) {
+            sculpt.nextBolt = time + 0.07 + Math.random() * 0.16;
+            const base = r.top + r.height * 0.5 + Math.min(r.width, r.height) * 0.34;
+            const pts = filaments(r.left + r.width / 2, base, r.width * 0.9);
+            gl.bindBuffer(gl.ARRAY_BUFFER, lbuf);
+            gl.bufferData(gl.ARRAY_BUFFER, pts, gl.DYNAMIC_DRAW);
+            sculpt.lineCount = pts.length / 3;
+          }
+          if (sculpt.lineCount) {
+            gl.useProgram(lprog);
+            gl.bindVertexArray(lvao);
+            gl.uniform2f(lu.view, W, H);
+            gl.uniform1f(lu.alpha, sculpt.form * (0.75 + 0.25 * Math.random()));
+            gl.drawArrays(gl.LINES, 0, sculpt.lineCount);
+            gl.drawArrays(gl.LINES, 0, sculpt.lineCount); // deuxième passe : le trait brille
+          }
+        }
+      }
+
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(prog);
       gl.bindVertexArray(vao);
