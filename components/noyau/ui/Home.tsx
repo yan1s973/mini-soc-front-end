@@ -11,6 +11,7 @@ import { codeOf, featured } from "@/content/projects";
 import { NSCENES, nlive } from "@/lib/noyau";
 import { Crosshairs } from "./Crosshairs";
 import { Marquee } from "./Marquee";
+import { NextPage } from "./NextPage";
 import { MediaSlot } from "./Media";
 import { Roll } from "./Roll";
 import { Scramble } from "./Scramble";
@@ -116,7 +117,8 @@ export function NoyauHome() {
     document.querySelectorAll(".split, .rise, .count").forEach((el) => io.observe(el));
 
     const hash = location.hash.slice(1);
-    if (returnY > 0) {
+    // une ancre explicite (#experiences) prime sur la position mémorisée
+    if (returnY > 0 && !hash) {
       window.scrollTo(0, returnY);
       lenis?.scrollTo(returnY, { immediate: true });
     } else if (hash) {
@@ -404,6 +406,7 @@ export function NoyauHome() {
           </div>
         </div>
       </section>
+      <NextPage href="/certifications" title="Certifications" kicker="Continuer à défiler pour manipuler" />
     </main>
   );
 }
