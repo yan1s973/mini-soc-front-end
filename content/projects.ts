@@ -45,8 +45,8 @@ export interface Releve {
   featured?: boolean;
   /** vignette : chemin dans /public, ex. "/projets/mon-projet.jpg" */
   thumbnail?: string | null;
-  /** captures de la galerie horizontale (chemins dans /public) */
-  gallery?: string[] | null;
+  /** catégorie affichée (ex. "Dev et IA") ; à défaut, le nom de la discipline */
+  category?: string | null;
 }
 
 const empty = (slug: string, discipline: DisciplineId): Releve => ({
@@ -71,7 +71,13 @@ const empty = (slug: string, discipline: DisciplineId): Releve => ({
 });
 
 export const RELEVES: Releve[] = [
-  { ...empty("software-01", "software"), featured: true },
+  {
+    ...empty("software-01", "software"),
+    featured: true,
+    title: "Aitham",
+    category: "Dev et IA",
+    thumbnail: "/projets/aitham.webp",
+  },
   empty("software-02", "software"),
   empty("software-03", "software"),
   { ...empty("cyber-01", "cyber"), featured: true },
@@ -106,4 +112,11 @@ export function indexOf(r: Releve) {
 /** Les projets mis en avant (section « Projets » de l'accueil). */
 export function featured() {
   return RELEVES.filter((r) => r.featured).slice(0, 4);
+}
+
+/** Numéro affiché dans le portfolio : 1, 2, 3, 4 pour les projets mis en avant. */
+export function numberOf(r: Releve) {
+  const f = featured().findIndex((x) => x.slug === r.slug);
+  if (f >= 0) return String(f + 1);
+  return String(featured().length + RELEVES.filter((x) => !x.featured).findIndex((x) => x.slug === r.slug) + 1);
 }

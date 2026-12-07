@@ -2,10 +2,9 @@
 
 import { useEffect } from "react";
 import { CHAPTERS } from "@/content/noyau";
-import { codeOf, indexOf, relevesOf, type Releve } from "@/content/projects";
+import { featured, numberOf, type Releve } from "@/content/projects";
 import { nlive } from "@/lib/noyau";
 import { ArchDiagram } from "@/components/ui/ArchDiagram";
-import { HGallery } from "./HGallery";
 import { MediaSlot } from "./Media";
 import { Scramble } from "./Scramble";
 import { wipeTo } from "./Transition";
@@ -20,17 +19,19 @@ const LOOK: Record<string, { state: number; invert: number }> = {
 /** Fiche projet. Tout champ vide est affiché comme tel — rien n'est inventé. */
 export function CaseStudy({ r }: { r: Releve }) {
   const ch = CHAPTERS.find((c) => c.id === r.discipline)!;
-  const list = relevesOf(r.discipline);
-  const i = indexOf(r);
+  const feat = featured();
+  const list = feat.some((x) => x.slug === r.slug) ? feat : [r, ...feat];
+  const i = list.findIndex((x) => x.slug === r.slug);
   const prev = list[(i - 1 + list.length) % list.length];
   const next = list[(i + 1) % list.length];
-  const code = codeOf(r);
+  const code = numberOf(r);
+  const cat = r.category ?? ch.title;
 
   useEffect(() => {
     nlive.focus = LOOK[r.discipline];
     nlive.pulse = 1;
     document.querySelectorAll(".split").forEach((el) => setTimeout(() => el.setAttribute("data-in", ""), 500));
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && wipeTo(`/#${r.discipline}`);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && wipeTo("/#projets");
     window.addEventListener("keydown", onKey);
     return () => {
       nlive.focus = null;
@@ -71,15 +72,15 @@ export function CaseStudy({ r }: { r: Releve }) {
       <header className="relative flex min-h-svh flex-col justify-end px-[var(--gutter)] pb-[var(--gutter)] pt-32 md:pl-[46vw]">
         <button
           type="button"
-          onClick={(e) => wipeTo(`/#${r.discipline}`, e)}
+          onClick={(e) => wipeTo("/#projets", e)}
           data-cursor="Retour"
           data-scramble-root
           className="t-mono absolute left-[var(--gutter)] top-[calc(var(--gutter)+2.5rem)] hover:opacity-60"
         >
-          <Scramble text={`← ${ch.n} ${ch.title}`} />
+          <Scramble text="← Mes projets" />
         </button>
         <p className="t-mono opacity-60">
-          Projet {code} — {ch.title}
+          Projet {code} — {cat}
         </p>
         <h1 className="skewy mt-5 text-[clamp(40px,6.4vw,112px)] font-[300] uppercase leading-[0.9] tracking-[-0.02em] [font-stretch:125%]">
           <span className="split" aria-label={r.title ?? "Projet à venir"}>
@@ -115,8 +116,6 @@ export function CaseStudy({ r }: { r: Releve }) {
       <div className="media-root px-[var(--gutter)] pb-[12svh]" data-cursor="Explorer">
         <MediaSlot src={r.thumbnail} label={r.title ?? "Projet à venir"} code={code} className="aspect-[21/9] w-full max-md:aspect-[16/10]" />
       </div>
-
-      <HGallery images={r.gallery?.length ? r.gallery : [null, null, null, null]} code={code} title={r.title ?? "Projet"} />
 
       <article className="relative bg-[var(--bg)] px-[var(--gutter)] pb-24">
         {sections.map(([label, body], k) => (
@@ -171,7 +170,7 @@ export function CaseStudy({ r }: { r: Releve }) {
             >
               <span className="t-mono opacity-60">{k ? "Suivant" : "Précédent"}</span>
               <span className="mt-3 block text-[clamp(22px,3vw,44px)] font-[300] uppercase [font-stretch:125%]">
-                <Scramble text={`${codeOf(p)} ${p.title ?? "Projet à venir"}`} />
+                <Scramble text={`${numberOf(p)} ${p.title ?? "Projet à venir"}`} />
               </span>
             </a>
           ))}

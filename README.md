@@ -17,7 +17,7 @@ Les deux partagent le même contenu (`content/projects.ts`, `content/profile.ts`
 | Partie | Fichier | Ce qu'on y met |
 |---|---|---|
 | 01 Profil | `content/profile.ts`, `content/noyau.ts` | bio, localisation, contacts ; texte du manifeste |
-| 02 Projets | `content/projects.ts` | `featured: true` (4 max) ; `thumbnail: "/projets/xxx.jpg"` (image dans `public/projets/`) ; `gallery: ["/projets/xxx-1.jpg", …]` (galerie horizontale de la fiche) |
+| 02 Projets | `content/projects.ts` | `featured: true` (4 max, numérotés 1 à 4) ; `title` ; `category` (ex. "Dev et IA") ; `thumbnail: "/projets/xxx.jpg"` (image dans `public/projets/`) |
 | 03 Certifications | `content/certifications.ts` | nom, organisme, date, lien ; `image: "/certifications/xxx.png"` → devient la face de la carte 3D |
 | 04 Expériences | `content/experiences.ts` | période, poste, entreprise, lieu, description, points |
 | 05 Autres | `content/extras.ts` | chiffres vérifiables (compteurs animés) et listes |

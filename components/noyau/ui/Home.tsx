@@ -7,7 +7,7 @@ import { EXPERIENCES } from "@/content/experiences";
 import { EXTRAS } from "@/content/extras";
 import { CHAPTERS, MANIFESTE } from "@/content/noyau";
 import { PROFILE } from "@/content/profile";
-import { codeOf, featured } from "@/content/projects";
+import { featured, numberOf } from "@/content/projects";
 import { NSCENES, nlive } from "@/lib/noyau";
 import { OutlineBand } from "./OutlineBand";
 import { ShapesField } from "./ShapesField";
@@ -240,17 +240,17 @@ export function NoyauHome() {
                 }}
                 className={`media-root roll-root group block ${k % 2 === 1 ? "md:mt-[18svh]" : ""}`}
               >
-                <MediaSlot src={r.thumbnail} label={r.title ?? "Projet à venir"} code={codeOf(r)} className="aspect-[16/10] w-full" />
+                <MediaSlot src={r.thumbnail} label={r.title ?? "Projet à venir"} code={numberOf(r)} className="aspect-[16/10] w-full" />
                 <div className="mt-5 flex items-start justify-between gap-6">
                   <div>
-                    <p className="t-mono opacity-60">{ch.title} • {r.year ?? "—"}</p>
+                    <p className="t-mono opacity-60">{r.category ?? ch.title}{r.year ? ` • ${r.year}` : ""}</p>
                     <p className="mt-2 flex items-center text-[clamp(24px,2.6vw,44px)] uppercase leading-none tracking-[-0.01em] [font-stretch:120%]">
                       <span className="arrow-in" aria-hidden="true">→</span>
                       <Roll text={r.title ?? "Projet à venir"} className="wavy" />
                     </p>
                   </div>
                   <span className="t-mono mt-1 shrink-0 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1">
-                    {codeOf(r)} ↗
+                    {numberOf(r)} ↗
                   </span>
                 </div>
               </a>

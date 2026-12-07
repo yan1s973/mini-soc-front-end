@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/noyau/ui/CaseStudy";
-import { RELEVES, codeOf, releveBySlug } from "@/content/projects";
+import { RELEVES, numberOf, releveBySlug } from "@/content/projects";
 
 export function generateStaticParams() {
   return RELEVES.map((r) => ({ slug: r.slug }));
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const r = releveBySlug(slug);
   if (!r) return {};
-  return { title: `${r.title ?? `Projet ${codeOf(r)}`} — YANIS`, description: r.summary ?? undefined };
+  return { title: `${r.title ?? `Projet ${numberOf(r)}`} — YANIS`, description: r.summary ?? undefined };
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
