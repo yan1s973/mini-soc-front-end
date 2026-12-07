@@ -9,7 +9,6 @@ import { CHAPTERS, MANIFESTE } from "@/content/noyau";
 import { PROFILE } from "@/content/profile";
 import { codeOf, featured } from "@/content/projects";
 import { NSCENES, nlive } from "@/lib/noyau";
-import { Marquee } from "./Marquee";
 import { OutlineBand } from "./OutlineBand";
 import { ShapesField } from "./ShapesField";
 import { MediaSlot, SculptureSlot } from "./Media";
@@ -213,13 +212,12 @@ export function NoyauHome() {
         </div>
       </section>
 
-      <Marquee items={["Software Engineering", "Cybersecurity", "Cloud & Infrastructure", "Experiments"]} />
 
       {/* ------------------------------------------------ 02 projets */}
       <section ref={reg(2)} id="projets" className="relative px-[var(--gutter)] pb-[30svh] pt-[22svh]">
         <header className="mb-[10svh] flex items-start justify-between gap-6">
-          <h2 className="skewy text-[clamp(56px,12.5vw,230px)] font-[300] uppercase leading-[0.82] tracking-[-0.03em] [font-stretch:125%]">
-            <Split text="Projets" />
+          <h2 className="skewy text-[clamp(44px,8.6vw,165px)] font-[300] uppercase leading-[0.82] tracking-[-0.03em] [font-stretch:125%]">
+            <Split text="Mes projets" />
           </h2>
           <div className="t-mono flex flex-col items-end gap-3 pt-3 text-right">
             <span className="outline-num text-[clamp(40px,5vw,84px)]">{String(featured().length).padStart(2, "0")}</span>
