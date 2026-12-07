@@ -209,25 +209,6 @@ export function NoyauHome() {
                 </span>
               ))}
             </p>
-            <div className="mt-10 grid max-w-[44rem] grid-cols-1 gap-6 border-t border-[color-mix(in_srgb,var(--fg)_30%,transparent)] pt-6 sm:grid-cols-2">
-              {PROFILE.bio ? (
-                <p className="text-[16px] leading-[1.65] opacity-85">{PROFILE.bio}</p>
-              ) : (
-                <p className="placeholder self-start">Présentation à venir</p>
-              )}
-              <ul className="t-mono flex flex-col gap-2">
-                {PROFILE.domains.map((d) => (
-                  <li key={d} className="flex justify-between border-b border-[color-mix(in_srgb,var(--fg)_20%,transparent)] pb-2">
-                    <span>{d}</span>
-                    <span className="opacity-50">●</span>
-                  </li>
-                ))}
-                <li className="flex justify-between opacity-60">
-                  <span>Localisation</span>
-                  <span>{PROFILE.location ?? "—"}</span>
-                </li>
-              </ul>
-            </div>
           </div>
         </div>
       </section>

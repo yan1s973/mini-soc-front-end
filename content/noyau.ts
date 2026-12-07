@@ -3,7 +3,7 @@
  * aucun résultat, aucun chiffre. À réécrire librement.
  */
 export const MANIFESTE =
-  "Je conçois des logiciels, je cherche leurs failles, je les déploie. Du code à l'infrastructure, une seule exigence : que ça tienne.";
+  "Étudiant en informatique passionné par l'IA et les systèmes complexes, qui apprend principalement en construisant des projets personnels.";
 
 export const CHAPTERS = [
   {
