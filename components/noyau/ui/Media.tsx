@@ -128,49 +128,6 @@ void main() {
   outColor = vec4(vec3(0.95), a);
 }`;
 
-const LINE_VERT = /* glsl */ `#version 300 es
-in vec3 aP;          // x, y (px), intensité
-uniform vec2 uView;
-out float vI;
-void main() {
-  vI = aP.z;
-  vec2 ndc = aP.xy / uView * 2.0 - 1.0;
-  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
-}`;
-const LINE_FRAG = /* glsl */ `#version 300 es
-precision highp float;
-in float vI;
-uniform float uAlpha;
-out vec4 outColor;
-void main() { outColor = vec4(vec3(0.92, 0.95, 1.0), vI * uAlpha); }`;
-
-/** Filaments : branches brisées qui partent de la base et rampent au sol. */
-function filaments(cx: number, cy: number, spread: number) {
-  const out: number[] = [];
-  const branch = (x: number, y: number, ang: number, len: number, depth: number, inten: number) => {
-    let px = x;
-    let py = y;
-    const n = Math.max(4, Math.round(len / 9));
-    for (let i = 0; i < n; i++) {
-      ang += (Math.random() - 0.5) * 0.9;
-      const nx = px + Math.cos(ang) * (len / n);
-      const ny = py + Math.sin(ang) * (len / n) * 0.35; // écrasé : rampe au sol
-      const fade = inten * (1 - i / n);
-      out.push(px, py, fade, nx, ny, fade * 0.92);
-      if (depth < 2 && Math.random() < 0.16) branch(nx, ny, ang + (Math.random() - 0.5) * 1.6, len * 0.45, depth + 1, fade * 0.8);
-      px = nx;
-      py = ny;
-    }
-  };
-  const count = 7;
-  for (let i = 0; i < count; i++) {
-    const side = i % 2 ? 1 : -1;
-    const ang = (side > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.7;
-    branch(cx + (Math.random() - 0.5) * spread * 0.2, cy, ang, spread * (0.35 + Math.random() * 0.45), 0, 0.55 + Math.random() * 0.45);
-  }
-  return new Float32Array(out);
-}
-
 export function MediaSlot({
   src,
   label,
@@ -383,46 +340,6 @@ void main() {
   outColor = vec4(uColor, a);
 }`;
 
-const SHARD_VERT = /* glsl */ `#version 300 es
-in vec2 aQ;
-uniform vec2 uView;
-uniform vec2 uPos;
-uniform float uAng;
-uniform float uLen;
-uniform float uWid;
-out vec2 vQ;
-void main() {
-  vQ = aQ;
-  vec2 dir = vec2(cos(uAng), sin(uAng));
-  vec2 nrm = vec2(-dir.y, dir.x);
-  vec2 px = uPos + dir * aQ.x * uLen + nrm * aQ.y * uWid * 1.6;
-  vec2 ndc = px / uView * 2.0 - 1.0;
-  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
-}`;
-
-const SHARD_FRAG = /* glsl */ `#version 300 es
-precision highp float;
-in vec2 vQ;
-uniform float uTime;
-uniform float uAlpha;
-out vec4 outColor;
-void main() {
-  float u = vQ.x;
-  float v = vQ.y * 1.6;
-  // profil d'éclat : effilé aux deux bouts, une arête brisée
-  float w = (1.0 - u * u) * (0.85 + 0.15 * sin(u * 5.0 + 1.3));
-  float edge = abs(v + 0.12 * u) - w * 0.9;
-  float aa = fwidth(edge) * 1.5;
-  float body = 1.0 - smoothstep(-aa, aa, edge);
-  if (body < 0.002) discard;
-  // irisation : le spectre glisse le long de l'éclat
-  vec3 spec = 0.5 + 0.5 * cos(6.2831 * (u * 0.55 + v * 0.3 + uTime * 0.12 + vec3(0.0, 0.33, 0.67)));
-  float core = exp(-pow(v / (0.16 * w + 0.03), 2.0));
-  float rim = smoothstep(-0.3, 0.0, edge);
-  vec3 col = spec * (0.55 + 0.6 * rim) + vec3(1.0) * core * 0.9;
-  outColor = vec4(col, body * uAlpha * (0.5 + 0.5 * max(core, rim)));
-}`;
-
 export function MediaLayer() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -493,35 +410,7 @@ export function MediaLayer() {
     });
     const cn = ["uView", "uRect", "uForm", "uTime", "uMouse", "uRot", "uDpr"] as const;
     const cu = Object.fromEntries(cn.map((n) => [n, gl.getUniformLocation(cprog, n)])) as Record<(typeof cn)[number], WebGLUniformLocation | null>;
-    const lprog = gl.createProgram()!;
-    gl.attachShader(lprog, sh(gl.VERTEX_SHADER, LINE_VERT));
-    gl.attachShader(lprog, sh(gl.FRAGMENT_SHADER, LINE_FRAG));
-    gl.linkProgram(lprog);
-    const lvao = gl.createVertexArray();
-    gl.bindVertexArray(lvao);
-    const lbuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, lbuf);
-    const lloc = gl.getAttribLocation(lprog, "aP");
-    gl.enableVertexAttribArray(lloc);
-    gl.vertexAttribPointer(lloc, 3, gl.FLOAT, false, 0, 0);
-    const lu = { view: gl.getUniformLocation(lprog, "uView"), alpha: gl.getUniformLocation(lprog, "uAlpha") };
-    const sculpt = { form: 0, yaw: 0, pitch: 0, nextBolt: 0, lineCount: 0 };
-
-    /* ---- éclat de prisme ---- */
-    const sprog = gl.createProgram()!;
-    gl.attachShader(sprog, sh(gl.VERTEX_SHADER, SHARD_VERT));
-    gl.attachShader(sprog, sh(gl.FRAGMENT_SHADER, SHARD_FRAG));
-    gl.linkProgram(sprog);
-    const svao = gl.createVertexArray();
-    gl.bindVertexArray(svao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const sloc = gl.getAttribLocation(sprog, "aQ");
-    gl.enableVertexAttribArray(sloc);
-    gl.vertexAttribPointer(sloc, 2, gl.FLOAT, false, 0, 0);
-    const sn = ["uView", "uPos", "uAng", "uLen", "uWid", "uTime", "uAlpha"] as const;
-    const su = Object.fromEntries(sn.map((n) => [n, gl.getUniformLocation(sprog, n)])) as Record<(typeof sn)[number], WebGLUniformLocation | null>;
-    const shard = { x: -999, y: -999, ang: -0.9, len: 60, alpha: 0 };
+    const sculpt = { form: 0, yaw: 0, pitch: 0 };
 
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -643,23 +532,6 @@ export function MediaLayer() {
           gl.uniform2f(cu.uRot, sculpt.yaw, sculpt.pitch);
           gl.uniform1f(cu.uDpr, dpr);
           gl.drawArrays(gl.POINTS, 0, SCOUNT);
-          // filaments : régénérés par à-coups, comme des décharges
-          if (!reduced && time > sculpt.nextBolt) {
-            sculpt.nextBolt = time + 0.07 + Math.random() * 0.16;
-            const base = r.top + r.height * 0.5 + Math.min(r.width, r.height) * 0.34;
-            const pts = filaments(r.left + r.width / 2, base, r.width * 0.9);
-            gl.bindBuffer(gl.ARRAY_BUFFER, lbuf);
-            gl.bufferData(gl.ARRAY_BUFFER, pts, gl.DYNAMIC_DRAW);
-            sculpt.lineCount = pts.length / 3;
-          }
-          if (sculpt.lineCount) {
-            gl.useProgram(lprog);
-            gl.bindVertexArray(lvao);
-            gl.uniform2f(lu.view, W, H);
-            gl.uniform1f(lu.alpha, sculpt.form * (0.75 + 0.25 * Math.random()));
-            gl.drawArrays(gl.LINES, 0, sculpt.lineCount);
-            gl.drawArrays(gl.LINES, 0, sculpt.lineCount); // deuxième passe : le trait brille
-          }
         }
       }
 
@@ -686,52 +558,6 @@ export function MediaLayer() {
         gl.uniform1f(u.uRadius, Math.min(20, r.width * 0.04));
         gl.drawArrays(gl.TRIANGLES, 0, N * N * 6);
       });
-      /* ---- éclat : suit la souris avec un ressort, s'aligne sur le mouvement ---- */
-      {
-        let inZone = false;
-        if (mouse.x > -9000 && nlive.invert > 0.5) {
-          document.querySelectorAll("[data-prism]").forEach((z) => {
-            const r = z.getBoundingClientRect();
-            if (mouse.x >= r.left && mouse.x <= r.right && mouse.y >= r.top && mouse.y <= r.bottom) inZone = true;
-          });
-        }
-        if (shard.x < -900) {
-          shard.x = mouse.x;
-          shard.y = mouse.y;
-        }
-        const k = 1 - Math.exp(-9 * dt);
-        const dx = (mouse.x - shard.x) * k;
-        const dy = (mouse.y - shard.y) * k;
-        shard.x += dx;
-        shard.y += dy;
-        const speed = Math.hypot(dx, dy) / Math.max(dt, 1e-3);
-        if (speed > 40) {
-          // le grand axe se tourne vers la direction du mouvement, sans à-coup
-          const target = Math.atan2(dy, dx);
-          let d = target - shard.ang;
-          d = Math.atan2(Math.sin(d), Math.cos(d));
-          shard.ang += d * (1 - Math.exp(-6 * dt));
-        } else if (!reduced) shard.ang += dt * 0.35;
-        shard.len += (Math.min(190, 82 + speed * 0.08) - shard.len) * (1 - Math.exp(-6 * dt));
-        shard.alpha += ((inZone ? 1 : 0) - shard.alpha) * (1 - Math.exp(-5 * dt));
-        if (shard.alpha > 0.01) {
-          gl.useProgram(sprog);
-          gl.bindVertexArray(svao);
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-          gl.uniform2f(su.uView, W, H);
-          gl.uniform2f(su.uPos, shard.x, shard.y);
-          gl.uniform1f(su.uAng, shard.ang);
-          gl.uniform1f(su.uLen, shard.len);
-          gl.uniform1f(su.uWid, 22);
-          gl.uniform1f(su.uTime, time);
-          gl.uniform1f(su.uAlpha, shard.alpha);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-          gl.useProgram(prog);
-          gl.bindVertexArray(vao);
-        }
-      }
-
       nlive.velocity = Math.max(nlive.velocity, Math.abs(vel) * 0.6);
       if (Math.abs(vel - lastWave) > 0.002) {
         lastWave = vel;

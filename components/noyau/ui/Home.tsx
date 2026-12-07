@@ -9,9 +9,7 @@ import { CHAPTERS, MANIFESTE } from "@/content/noyau";
 import { PROFILE } from "@/content/profile";
 import { codeOf, featured } from "@/content/projects";
 import { NSCENES, nlive } from "@/lib/noyau";
-import { Crosshairs } from "./Crosshairs";
 import { Marquee } from "./Marquee";
-import { NextPage } from "./NextPage";
 import { OutlineBand } from "./OutlineBand";
 import { ShapesField } from "./ShapesField";
 import { MediaSlot, SculptureSlot } from "./Media";
@@ -172,19 +170,26 @@ export function NoyauHome() {
         <h1 className="sr-only">
           Yanis — {PROFILE.role} : {PROFILE.domains.join(", ")}
         </h1>
-        <div className="absolute inset-x-[var(--gutter)] top-[47%]">
-          <Crosshairs />
+        <div className="pointer-events-none absolute inset-x-[var(--gutter)] top-[calc(var(--gutter)*2.6)] flex justify-between t-mono opacity-60 max-md:hidden">
+          <span className="hero-fade [--o:1]">Portfolio — {new Date().getFullYear()}</span>
+          <span className="hero-fade [--o:1]">Logiciel · Sécurité · Cloud</span>
         </div>
-        <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[calc(var(--gutter)*1.1)] flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <p className="hero-type" aria-hidden="true" data-slide="left" data-slide-mode="exit">
-            <span className="hero-line"><span>Je suis Yanis</span></span>
-            <span className="hero-line"><span>Ingénieur</span></span>
-            <span className="hero-line"><span className="italic">Logiciel</span></span>
-          </p>
-          <p className="hero-type md:text-right" aria-hidden="true" data-slide="right" data-slide-mode="exit">
-            <span className="hero-line"><span className="italic">Sécurité, cloud</span></span>
-            <span className="hero-line"><span className="italic">&amp; infrastructure</span></span>
-          </p>
+        <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[calc(var(--gutter)*1.1)] flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div data-slide="left" data-slide-mode="exit">
+            <p className="hero-hello" aria-hidden="true">
+              <span className="hero-line"><span>Bonjour, je suis</span></span>
+              <span className="hero-line"><span className="hero-name">Yanis.</span></span>
+            </p>
+            <p className="hero-fade hero-fade-2 mt-6 max-w-[34rem] text-[clamp(15px,1.15vw,19px)] leading-[1.45] [--o:0.75]">
+              {PROFILE.role} — je conçois des logiciels, je les sécurise et je fais tourner l&apos;infrastructure qui les porte.
+            </p>
+          </div>
+          <div className="hero-fade hero-fade-3 flex items-end gap-4 t-mono [--o:0.7] max-md:hidden" data-slide="right" data-slide-mode="exit">
+            <span className="text-right leading-[1.6]">Défiler<br />pour découvrir</span>
+            <span className="relative block h-14 w-px overflow-hidden bg-current/20">
+              <span className="scroll-cue absolute inset-0 bg-current" />
+            </span>
+          </div>
         </div>
       </section>
 
@@ -434,7 +439,6 @@ export function NoyauHome() {
           </div>
         </div>
       </section>
-      <NextPage href="/certifications" title="Certifications" kicker="Continuer à défiler pour manipuler" />
     </main>
   );
 }

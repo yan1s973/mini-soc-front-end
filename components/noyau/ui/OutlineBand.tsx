@@ -59,7 +59,7 @@ export function OutlineBand({ rows }: { rows: string[] }) {
   );
 
   return (
-    <div ref={host} className="band pointer-events-none absolute inset-0 overflow-hidden" data-prism>
+    <div ref={host} className="band pointer-events-none absolute inset-0 overflow-hidden">
       {layer(false)}
       {layer(true)}
     </div>

@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { CERTIFICATIONS } from "@/content/certifications";
 import { nlive } from "@/lib/noyau";
 import { CertViewer } from "./CertViewer";
-import { NextPage } from "./NextPage";
 import { Roll } from "./Roll";
 import { wipeTo } from "./Transition";
 
@@ -150,7 +149,6 @@ export function Certifications() {
           </button>
         </div>
       </div>
-      <NextPage href="/#experiences" title="Expériences" kicker="Continuer à défiler vers le parcours" />
     </main>
   );
 }
