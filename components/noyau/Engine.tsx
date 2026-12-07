@@ -89,15 +89,21 @@ export function Engine() {
     const loc = gl.getAttribLocation(prog, "aPos");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const names = ["uRes", "uTime", "uRot", "uPull", "uPulse", "uW", "uAgit", "uInvert", "uShift", "uZoom", "uText", "uRows", "uWordA", "uWordB", "uWordMix", "uCursor", "uBeam"] as const;
+    const names = ["uRes", "uTime", "uRot", "uPull", "uPulse", "uW", "uAgit", "uInvert", "uShift", "uZoom", "uText", "uRows", "uWordA", "uWordB", "uWordMix", "uCursor", "uBeam", "uLite"] as const;
     const u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<(typeof names)[number], WebGLUniformLocation | null>;
 
     const params = new URLSearchParams(location.search);
     const hq = params.has("hq");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const coarse = matchMedia("(pointer: coarse)").matches;
-    let scale = hq ? 1 : coarse ? 0.5 : 0.7;
-    const maxScale = Math.min(1.2, (window.devicePixelRatio || 1) * 0.8);
+    // netteté d'abord : pleine résolution CSS (jusqu'à 1,25× sur écran dense).
+    // Si la machine peine, on allège d'abord le calcul, la résolution ensuite,
+    // sans jamais descendre sous un plancher qui rendrait l'image floue.
+    const dpr = window.devicePixelRatio || 1;
+    const maxScale = Math.min(1.25, dpr);
+    const minScale = coarse ? 0.5 : 0.7;
+    let scale = hq ? maxScale : coarse ? Math.min(maxScale, 0.75) : Math.min(maxScale, 1);
+    let lite = 0;
 
     const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
     const rot = { yaw: 0, pitch: 0, vy: 0, vp: 0 };
@@ -250,6 +256,7 @@ export function Engine() {
       gl.uniform2f(u.uShift, view.shx, view.shy);
       gl.uniform1f(u.uZoom, view.zoom);
       gl.uniform1f(u.uBeam, view.beam);
+      gl.uniform1f(u.uLite, lite);
       // fondu de mot : au milieu d'une transition, on passe de l'un à l'autre
       const wf = Math.min(1, Math.max(0, (f - 0.35) / 0.3));
       gl.uniform1f(u.uWordA, A.word);
@@ -284,8 +291,10 @@ export function Engine() {
       if (acc > 1.2 && !hq) {
         const fps = frames / acc;
         const prev = scale;
-        if (fps < 45) scale = Math.max(0.35, scale - 0.1);
-        else if (fps > 58) scale = Math.min(maxScale, scale + 0.05);
+        if (fps < 48) {
+          if (!lite) lite = 1;
+          else scale = Math.max(minScale, scale - 0.08);
+        } else if (fps > 57) scale = Math.min(maxScale, scale + 0.04);
         if (scale !== prev) resize();
         acc = 0;
         frames = 0;

@@ -345,7 +345,7 @@ export function MediaLayer() {
 
   useEffect(() => {
     const cv = canvas.current!;
-    const ctx = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: false, antialias: true });
+    const ctx = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: false, antialias: true, powerPreference: "high-performance" });
     if (!ctx) {
       document.documentElement.classList.add("no-media-gl");
       return;

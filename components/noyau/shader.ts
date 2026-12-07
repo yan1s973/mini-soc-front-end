@@ -34,6 +34,7 @@ uniform float uWordB;
 uniform float uWordMix;
 uniform vec2 uCursor;     // curseur en NDC (faille de la coque)
 uniform float uBeam;      // faisceau volumétrique
+uniform float uLite;      // 1 : qualité allégée (machines modestes)
 
 vec3 HI;    // mur
 vec3 LO;    // sol / ombre
@@ -215,13 +216,23 @@ void main() {
 
   vec3 col = backdrop(ro, rd, 0.0);
 
-  float t = length(ro) - 2.2;
+  // sphère englobante : les rayons qui ne la croisent pas ne marchent pas
+  // du tout (la majorité de l'écran), les autres partent de son bord.
+  float bb = dot(lro, lrd);
+  float bc = dot(lro, lro) - 2.0 * 2.0;
+  float bh = bb * bb - bc;
   bool hit = false;
-  for (int i = 0; i < 72; i++) {
-    float d = glassD(lro + lrd * t);
-    if (d < 0.0012) { hit = true; break; }
-    t += d;
-    if (t > length(ro) + 3.0) break;
+  float t = 0.0;
+  if (bh > 0.0) {
+    bh = sqrt(bh);
+    t = -bb - bh;
+    float tEnd = -bb + bh;
+    for (int i = 0; i < 72; i++) {
+      float d = glassD(lro + lrd * t);
+      if (d < 0.0012) { hit = true; break; }
+      t += d;
+      if (t > tEnd) break;
+    }
   }
 
   if (hit) {
@@ -249,8 +260,8 @@ void main() {
       float dg = -glassD(x);
       minCore = min(minCore, dc);
       float dIn = min(dc, dg);
-      if (dIn < 0.0012) { core = dc < dg; break; }
-      s += max(dIn, 0.004);
+      if (dIn < 0.0012 * (1.0 + uLite * 2.0)) { core = dc < dg; break; }
+      s += max(dIn, 0.004 + uLite * 0.004);
       if (s > 3.5) break;
     }
     vec3 x = q + rd2 * s;
@@ -272,6 +283,8 @@ void main() {
       vec3 rB = refract(rd2, n2, 1.516);
       if (dot(rG, rG) < 0.01) {
         inner = env(xw, toW * reflect(rd2, n2));
+      } else if (uLite > 0.5) {
+        inner = backdrop(xw, toW * rG, 1.0);
       } else {
         inner = vec3(
           backdrop(xw, toW * rR, 1.0).r,
