@@ -3,13 +3,14 @@
 import Lenis from "lenis";
 import { useEffect, useRef } from "react";
 import { CERTIFICATIONS } from "@/content/certifications";
-import { EXPERIENCES } from "@/content/experiences";
+import { FREELANCE } from "@/content/freelance";
 import { EXTRAS } from "@/content/extras";
 import { CHAPTERS, MANIFESTE } from "@/content/noyau";
 import { PROFILE } from "@/content/profile";
 import { featured, numberOf } from "@/content/projects";
 import { NSCENES, nlive } from "@/lib/noyau";
 import { OutlineBand } from "./OutlineBand";
+import { PhoneViewer } from "./PhoneViewer";
 import { ShapesField } from "./ShapesField";
 import { MediaSlot, SculptureSlot } from "./Media";
 import { Roll } from "./Roll";
@@ -298,49 +299,53 @@ export function NoyauHome() {
         </div>
       </section>
 
-      {/* ------------------------------------------------ 04 expériences */}
-      <section ref={reg(4)} id="experiences" className="relative overflow-hidden px-[var(--gutter)] py-[24svh]">
-        <OutlineBand rows={["Parcours", "Terrain", "Équipes"]} />
-        <div className="relative z-[1] max-w-[min(62rem,60vw)] max-md:max-w-none" data-slide="left">
-          <div className="flex items-baseline gap-5">
-            <span className="outline-num text-[clamp(90px,15vw,240px)]">04</span>
-            <span className="t-mono opacity-60">Parcours</span>
+      {/* ------------------------------------------------ 04 expériences : freelance */}
+      <section ref={reg(4)} id="experiences" className="relative overflow-hidden px-[var(--gutter)] py-[18svh]">
+        <OutlineBand rows={["Freelance", "Web", "Lille"]} />
+        <div className="relative z-[1] grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,38vw)]">
+          <div data-slide="left">
+            <div className="flex items-baseline gap-5">
+              <span className="outline-num text-[clamp(90px,15vw,240px)]">04</span>
+              <span className="t-mono opacity-60">Expérience</span>
+            </div>
+            <h2 className="skewy mt-2 text-[clamp(28px,4.1vw,72px)] font-[300] uppercase leading-[0.95] tracking-[-0.015em] [font-stretch:125%]">
+              <Split text="Freelance" />
+            </h2>
+            <div className="mt-12 border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)] pt-7">
+              <p className="t-mono flex flex-wrap gap-x-6 gap-y-2 opacity-60">
+                <span>{FREELANCE.period}</span>
+                <span>{FREELANCE.location}</span>
+                <span className="flex items-center gap-2">
+                  <span className="inline-block h-[7px] w-[7px] rounded-full bg-[#c8ff2e]" />
+                  {FREELANCE.status}
+                </span>
+              </p>
+              <p className="mt-5 text-[clamp(22px,2.3vw,38px)] uppercase leading-[1] [font-stretch:115%]">{FREELANCE.title}</p>
+              <p className="mt-6 max-w-[52ch] text-[16px] leading-[1.65] opacity-85">{FREELANCE.summary}</p>
+              <ul className="t-mono mt-8 flex max-w-[34rem] flex-col">
+                {FREELANCE.points.map((pt) => (
+                  <li key={pt} className="flex justify-between border-b border-[color-mix(in_srgb,var(--fg)_20%,transparent)] py-3">
+                    <span>{pt}</span>
+                    <span className="opacity-50">●</span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={FREELANCE.instagram.url}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="Instagram"
+                className="pill-btn roll-root mt-10 inline-flex items-center gap-3 rounded-full bg-[var(--fg)] px-6 py-3 text-[var(--bg)]"
+              >
+                <Roll text={`@${FREELANCE.instagram.handle}`} />
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
-          <h2 className="skewy mt-2 text-[clamp(28px,4.1vw,72px)] font-[300] uppercase leading-[0.95] tracking-[-0.015em] [font-stretch:125%]">
-            <Split text="Expériences" />
-          </h2>
-          <ol className="mt-14 border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)]">
-            {EXPERIENCES.map((x, i) => (
-              <li key={i} className="border-b border-[color-mix(in_srgb,var(--fg)_35%,transparent)]">
-                <details className="xp roll-root group">
-                  <summary className="grid cursor-none list-none grid-cols-[7rem_1fr_auto] items-baseline gap-4 py-7 max-sm:grid-cols-[1fr_auto]">
-                    <span className="t-mono opacity-60 max-sm:col-span-2">{x.period ?? "Période —"}</span>
-                    <span className="text-[clamp(20px,2.2vw,34px)] uppercase leading-none [font-stretch:115%]">
-                      <Roll text={x.role ?? "Poste à renseigner"} />
-                      <span className="t-mono mt-2 block normal-case opacity-60">
-                        {x.company ?? "Entreprise —"} · {x.location ?? "Lieu —"}
-                      </span>
-                    </span>
-                    <span className="xp-plus t-mono text-[22px]">+</span>
-                  </summary>
-                  <div className="pb-8 pl-0 sm:pl-[8rem]">
-                    {x.summary ? (
-                      <p className="max-w-[60ch] text-[16px] leading-[1.65] opacity-85">{x.summary}</p>
-                    ) : (
-                      <p className="placeholder">Description à venir</p>
-                    )}
-                    {x.points && (
-                      <ul className="mt-4 flex flex-col gap-2 text-[15px] opacity-85">
-                        {x.points.map((pt, k) => (
-                          <li key={k}>— {pt}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </details>
-              </li>
-            ))}
-          </ol>
+          <div className="relative h-[84svh] max-md:h-[70svh]" data-slide="right">
+            <PhoneViewer src={FREELANCE.screenshot} />
+            <p className="t-mono pointer-events-none absolute inset-x-0 bottom-0 text-center opacity-50">Glisser pour tourner</p>
+          </div>
         </div>
       </section>
 

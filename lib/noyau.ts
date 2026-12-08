@@ -31,7 +31,7 @@ export const NSCENES: NScene[] = [
   { id: "profil", state: 0, invert: 1, shift: [0.42, -0.75], zoom: 7, word: 0, beam: 0.55, dust: 0.4 },
   { id: "projets", state: 1, invert: 1, shift: [0.34, 0.3], zoom: 2.9, word: 1, beam: 0.5, dust: 0.6 },
   { id: "certifications", state: 1, invert: 0, shift: [0.38, 0], zoom: 1.05, word: 2, beam: 0.2, dust: 0.3 },
-  { id: "experiences", state: 3, invert: 1, shift: [0.4, 0], zoom: 1.15, word: 3, beam: 0.2, dust: 0.3 },
+  { id: "experiences", state: 3, invert: 1, shift: [0.42, -0.75], zoom: 7, word: 3, beam: 0.3, dust: 0.4 },
   { id: "autres", state: 4, invert: 1, shift: [-0.6, 0.04], zoom: 1.55, word: 4, beam: 0.7, dust: 0.7 },
   { id: "contact", state: 0, invert: 1, shift: [0, 0.18], zoom: 1.9, word: 0, beam: 1, dust: 0.9 },
 ];
