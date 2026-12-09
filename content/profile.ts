@@ -3,7 +3,7 @@
  */
 export const PROFILE = {
   name: "Yanis",
-  role: "Ingénieur logiciel",
+  role: "Étudiant en cybersécurité",
   domains: ["Software Engineering", "Cybersecurity", "Cloud & Infrastructure"],
   /** paragraphe de présentation */
   bio: null as string | null,

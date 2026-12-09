@@ -172,16 +172,15 @@ export function NoyauHome() {
         </h1>
         <div className="pointer-events-none absolute inset-x-[var(--gutter)] top-[calc(var(--gutter)*2.6)] flex justify-between t-mono opacity-60 max-md:hidden">
           <span className="hero-fade [--o:1]">Portfolio — {new Date().getFullYear()}</span>
-          <span className="hero-fade [--o:1]">Logiciel · Sécurité · Cloud</span>
         </div>
         <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-[calc(var(--gutter)*1.1)] flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div data-slide="left" data-slide-mode="exit">
             <p className="hero-hello" aria-hidden="true">
-              <span className="hero-line"><span>Bonjour, je suis</span></span>
-              <span className="hero-line"><span className="hero-name">Yanis.</span></span>
+              <span className="hero-line"><span>L&apos;excellence</span></span>
+              <span className="hero-line"><span>comme <span className="hero-name">destination.</span></span></span>
             </p>
             <p className="hero-fade hero-fade-2 mt-6 max-w-[34rem] text-[clamp(15px,1.15vw,19px)] leading-[1.45] [--o:0.75]">
-              {PROFILE.role} — je conçois des logiciels, je les sécurise et je fais tourner l&apos;infrastructure qui les porte.
+              {PROFILE.role}
             </p>
           </div>
           <div className="hero-fade hero-fade-3 flex items-end gap-4 t-mono [--o:0.7] max-md:hidden" data-slide="right" data-slide-mode="exit">
@@ -199,8 +198,7 @@ export function NoyauHome() {
           <SculptureSlot className="pointer-events-none absolute right-0 top-[8svh] h-[84svh] w-[46vw] max-md:inset-x-0 max-md:top-[6svh] max-md:h-[44svh] max-md:w-full" />
           <div ref={manif} className="max-w-[min(56rem,58vw)] max-md:max-w-none" style={{ ["--n" as string]: words.length }}>
             <p className="t-mono mb-8 flex gap-6 opacity-60">
-              <span>01 — Profil</span>
-              <span>{PROFILE.role}</span>
+              <span>01 — Étudiant en cyber</span>
             </p>
             <p className="text-[clamp(30px,4.4vw,76px)] font-[300] leading-[1.04] tracking-[-0.015em]">
               {words.map((w, i) => (
