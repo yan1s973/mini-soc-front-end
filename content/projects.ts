@@ -47,6 +47,15 @@ export interface Releve {
   thumbnail?: string | null;
   /** catégorie affichée (ex. "Dev et IA") ; à défaut, le nom de la discipline */
   category?: string | null;
+  /**
+   * Fiche « vitrine » : si `trailers` ou `presentation` sont définis, la fiche
+   * affiche ces rubriques à la place des sections Problème/Concept/…
+   * Une vidéo : `youtube` (identifiant ou lien YouTube, conseillé) ou `file`
+   * (chemin d'un .mp4 dans /public). `null` partout = « à venir ».
+   */
+  trailers?: { title: string; youtube?: string | null; file?: string | null }[] | null;
+  /** présentation HTML autonome, dans /public (ex. "/projets/aitham/presentation.html") */
+  presentation?: string | null;
 }
 
 const empty = (slug: string, discipline: DisciplineId): Releve => ({
@@ -76,7 +85,13 @@ export const RELEVES: Releve[] = [
     featured: true,
     title: "Aitham",
     category: "Dev et IA",
+    summary: "Une IA qui génère des sites web, tout simplement.",
     thumbnail: "/projets/aitham.webp",
+    trailers: [
+      { title: "Trailer 1", youtube: null },
+      { title: "Trailer 2", youtube: null },
+    ],
+    presentation: null,
   },
   empty("software-02", "software"),
   empty("software-03", "software"),

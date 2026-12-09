@@ -6,6 +6,7 @@ import { featured, numberOf, type Releve } from "@/content/projects";
 import { nlive } from "@/lib/noyau";
 import { ArchDiagram } from "@/components/ui/ArchDiagram";
 import { MediaSlot } from "./Media";
+import { Presentation, VideoSlot } from "./ProjectMedia";
 import { Scramble } from "./Scramble";
 import { wipeTo } from "./Transition";
 
@@ -39,7 +40,21 @@ export function CaseStudy({ r }: { r: Releve }) {
     };
   }, [r.discipline, r.slug]);
 
-  const sections: [string, React.ReactNode][] = [
+  const showcase = r.trailers !== undefined || r.presentation !== undefined;
+  const hasLinks = !!(r.links.github || r.links.demo);
+  const sections: [string, React.ReactNode][] = showcase
+    ? [
+        [
+          r.trailers && r.trailers.length > 1 ? "Trailers" : "Trailer",
+          <div key="t" className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {(r.trailers ?? []).map((t) => (
+              <VideoSlot key={t.title} {...t} />
+            ))}
+          </div>,
+        ],
+        ["Présentation & démo", <Presentation key="p" src={r.presentation} title={r.title ?? "Projet"} />],
+      ]
+    : [
     ["Problème", r.problem],
     ["Concept", r.concept],
     ["Solution", r.solution],
@@ -55,7 +70,7 @@ export function CaseStudy({ r }: { r: Releve }) {
     ["Défis", r.challenges && <Items items={r.challenges} />],
     ["Résultats", r.results && <Items items={r.results} />],
     ["Limites", r.limitations && <Items items={r.limitations} />],
-  ];
+      ];
 
   return (
     <main
@@ -82,7 +97,7 @@ export function CaseStudy({ r }: { r: Releve }) {
         <p className="t-mono opacity-60">
           Projet {code} — {cat}
         </p>
-        <h1 className="skewy mt-5 text-[clamp(40px,6.4vw,112px)] font-[300] uppercase leading-[0.9] tracking-[-0.02em] [font-stretch:125%]">
+        <h1 className="mt-5 text-[clamp(40px,6.4vw,112px)] font-[300] uppercase leading-[0.9] tracking-[-0.02em] [font-stretch:125%]">
           <span className="split" aria-label={r.title ?? "Projet à venir"}>
             {(r.title ?? "Projet à venir").split(" ").map((w, wi) => (
               <span key={wi} className="split-w" aria-hidden="true">
@@ -98,18 +113,6 @@ export function CaseStudy({ r }: { r: Releve }) {
         <p className="t-serif mt-6 max-w-[36ch] text-[clamp(20px,1.8vw,28px)] leading-[1.2] opacity-85">
           {r.summary ?? "Résumé à venir."}
         </p>
-        <dl className="t-mono mt-10 grid grid-cols-3 border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)] pt-4">
-          {[
-            ["Année", r.year ?? "—"],
-            ["Rôle", r.role ?? "—"],
-            ["Statut", r.status === "published" ? "Publié" : "En préparation"],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="opacity-50">{k}</dt>
-              <dd className="mt-1">{v}</dd>
-            </div>
-          ))}
-        </dl>
       </header>
 
       {/* image d'en-tête, même matière WebGL que les vignettes */}
@@ -127,12 +130,13 @@ export function CaseStudy({ r }: { r: Releve }) {
               <span className="outline-num text-[56px]">{String(k + 1).padStart(2, "0")}</span>
               <span className="t-mono">{label}</span>
             </h2>
-            <div className="max-w-[62ch] text-[17px] leading-[1.7]">{body ?? <Empty field={label.toLowerCase()} />}</div>
+            <div className={showcase ? "w-full" : "max-w-[62ch] text-[17px] leading-[1.7]"}>{body ?? <Empty field={label.toLowerCase()} />}</div>
           </section>
         ))}
+        {(!showcase || hasLinks) && (
         <section className="grid grid-cols-1 gap-4 border-t border-[color-mix(in_srgb,var(--fg)_30%,transparent)] py-10 md:grid-cols-[minmax(12rem,30vw)_1fr]">
           <h2 className="flex items-baseline gap-4">
-            <span className="outline-num text-[56px]">10</span>
+            <span className="outline-num text-[56px]">{String(sections.length + 1).padStart(2, "0")}</span>
             <span className="t-mono">Liens</span>
           </h2>
           <div className="t-mono flex flex-wrap gap-3">
@@ -154,6 +158,7 @@ export function CaseStudy({ r }: { r: Releve }) {
             )}
           </div>
         </section>
+        )}
 
         <nav aria-label="Projets voisins" className="mt-10 grid grid-cols-2 border-t border-current">
           {[prev, next].map((p, k) => (
