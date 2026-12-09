@@ -50,7 +50,7 @@ export function ShapesField() {
     const ro = new ResizeObserver(resize);
     ro.observe(cv);
 
-    const TOTAL = coarse ? 40 : Math.round(Math.min(95, W / 16));
+    const TOTAL = coarse ? 30 : Math.round(Math.min(70, W / 24));
     const spawn = () => {
       const unit = Math.max(13, Math.min(24, W / 62));
       const r = unit * (0.55 + Math.random() * 0.9);
