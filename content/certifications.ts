@@ -27,3 +27,6 @@ const slot = (n: number): Certification => ({
 });
 
 export const CERTIFICATIONS: Certification[] = [slot(1), slot(2), slot(3), slot(4), slot(5), slot(6)];
+
+/** Tant qu'aucune certification n'est renseignée, la section s'affiche « verrouillée ». */
+export const CERTS_READY = CERTIFICATIONS.some((c) => c.name);

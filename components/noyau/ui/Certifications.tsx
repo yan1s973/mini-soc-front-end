@@ -97,11 +97,10 @@ export function Certifications() {
           >
             ← Accueil
           </button>
-          <p className="t-mono opacity-60">03 — Certifications</p>
           <h1 className="mt-4 text-[clamp(40px,5.6vw,96px)] font-[300] uppercase leading-[0.9] tracking-[-0.02em] [font-stretch:125%]">
             Certifi&shy;cations
           </h1>
-          <p className="t-serif mt-5 text-[22px] opacity-80">{String(CERTIFICATIONS.length).padStart(2, "0")} documents, à manipuler.</p>
+          
         </header>
 
         <ol>

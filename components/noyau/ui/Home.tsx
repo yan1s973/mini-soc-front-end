@@ -2,7 +2,7 @@
 
 import Lenis from "lenis";
 import { useEffect, useRef } from "react";
-import { CERTIFICATIONS } from "@/content/certifications";
+import { CERTIFICATIONS, CERTS_READY } from "@/content/certifications";
 import { FREELANCE } from "@/content/freelance";
 import { EXTRAS } from "@/content/extras";
 import { CHAPTERS, MANIFESTE } from "@/content/noyau";
@@ -11,6 +11,8 @@ import { featured, numberOf } from "@/content/projects";
 import { NSCENES, nlive } from "@/lib/noyau";
 import { OutlineBand } from "./OutlineBand";
 import { PhoneViewer } from "./PhoneViewer";
+import { Key3D } from "./Key3D";
+import { goSection } from "./Nav";
 import { ShapesField } from "./ShapesField";
 import { MediaSlot, SculptureSlot } from "./Media";
 import { Roll } from "./Roll";
@@ -220,7 +222,6 @@ export function NoyauHome() {
           </h2>
           <div className="t-mono flex flex-col items-end gap-3 pt-3 text-right">
             <span className="outline-num text-[clamp(40px,5vw,84px)]">{String(featured().length).padStart(2, "0")}</span>
-            <span className="opacity-60">02 — Sélection</span>
             <span className="arrow-loop text-[28px] leading-none">↘</span>
           </div>
         </header>
@@ -264,35 +265,55 @@ export function NoyauHome() {
           <div className="max-w-[40rem]">
             <div className="flex items-baseline gap-5">
               <span className="outline-num text-[clamp(90px,15vw,240px)]">03</span>
-              <span className="t-mono opacity-60">{String(CERTIFICATIONS.length).padStart(2, "0")} documents</span>
             </div>
             <h2 className="skewy mt-2 text-[clamp(28px,4.1vw,72px)] font-[300] uppercase leading-[0.95] tracking-[-0.015em] [font-stretch:125%]">
               <Split text="Certifications" />
             </h2>
-            <p className="t-serif mt-6 max-w-[34ch] text-[clamp(20px,1.8vw,28px)] leading-[1.2] opacity-85">
-              Chaque certificat devient un objet : on le prend en main, on le retourne.
-            </p>
-            <ul className="mt-10 border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)]">
-              {CERTIFICATIONS.slice(0, 3).map((c, i) => (
-                <li key={c.slug} className="t-mono flex justify-between border-b border-[color-mix(in_srgb,var(--fg)_35%,transparent)] py-3">
-                  <span>{String(i + 1).padStart(2, "0")} — {c.name ?? "À renseigner"}</span>
-                  <span className="opacity-60">{c.issuer ?? "—"}</span>
-                </li>
-              ))}
-            </ul>
-            <a
-              href="/certifications"
-              data-cursor="Manipuler"
-              data-scramble-root
-              onClick={(e) => {
-                e.preventDefault();
-                wipeTo("/certifications", e);
-              }}
-              className="btn-fill mt-10 inline-flex items-center gap-4 rounded-full border border-current px-6 py-4 t-mono"
-            >
-              <Scramble text="Manipuler les certificats" />
-              <span>→</span>
-            </a>
+            {CERTS_READY ? (
+              <>
+                <ul className="mt-10 border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)]">
+                  {CERTIFICATIONS.filter((c) => c.name).slice(0, 3).map((c, i) => (
+                    <li key={c.slug} className="t-mono flex justify-between border-b border-[color-mix(in_srgb,var(--fg)_35%,transparent)] py-3">
+                      <span>{String(i + 1).padStart(2, "0")} — {c.name}</span>
+                      <span className="opacity-60">{c.issuer ?? "—"}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href="/certifications"
+                  data-cursor="Manipuler"
+                  data-scramble-root
+                  onClick={(e) => {
+                    e.preventDefault();
+                    wipeTo("/certifications", e);
+                  }}
+                  className="btn-fill mt-10 inline-flex items-center gap-4 rounded-full border border-current px-6 py-4 t-mono"
+                >
+                  <Scramble text="Manipuler les certificats" />
+                  <span>→</span>
+                </a>
+              </>
+            ) : (
+              <>
+                <div className="lock-card mt-10 grid max-w-[30rem] place-items-center" aria-hidden="true">
+                  <svg width="54" height="64" viewBox="0 0 54 64" fill="none" stroke="currentColor" strokeWidth="2" className="opacity-80">
+                    <path d="M13 28V18a14 14 0 0 1 28 0v10" />
+                    <rect x="5" y="28" width="44" height="32" rx="5" />
+                    <path d="M27 40v8" strokeLinecap="round" />
+                  </svg>
+                  <div className="lock-tape t-mono text-[12px] font-[600] uppercase tracking-[0.12em]">
+                    <span>{"En préparation — accès verrouillé — ".repeat(8)}</span>
+                  </div>
+                </div>
+                <p className="t-mono mt-10 max-w-[34rem] leading-[1.7] opacity-70">
+                  Aucune certification pour l&apos;instant. Cette section s&apos;ouvrira avec la première.
+                </p>
+                <span className="mt-8 inline-flex cursor-not-allowed items-center gap-4 rounded-full border border-dashed border-current px-6 py-4 t-mono opacity-50" data-cursor="Bientôt">
+                  Verrouillé
+                  <span aria-hidden="true">●</span>
+                </span>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -304,7 +325,7 @@ export function NoyauHome() {
           <div data-slide="left">
             <div className="flex items-baseline gap-5">
               <span className="outline-num text-[clamp(90px,15vw,240px)]">04</span>
-              <span className="t-mono opacity-60">Expérience</span>
+              <span className="t-mono opacity-60">Expérience professionnelle</span>
             </div>
             <h2 className="skewy mt-2 text-[clamp(28px,4.1vw,72px)] font-[300] uppercase leading-[0.95] tracking-[-0.015em] [font-stretch:125%]">
               <Split text="Freelance" />
@@ -390,34 +411,33 @@ export function NoyauHome() {
 
       {/* ------------------------------------------------ contact */}
       <section ref={reg(6)} id="contact" className="relative min-h-[130svh]">
-        <div className="sticky top-0 flex h-svh flex-col justify-end px-[var(--gutter)] pb-[var(--gutter)]">
-          <div className="absolute inset-x-0 bottom-[calc(var(--gutter)+3.2rem)] top-[45svh]">
+        <div className="sticky top-0 flex min-h-svh flex-col justify-end px-[var(--gutter)] pb-[var(--gutter)] pt-28">
+          <div className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--gutter)+3.2rem)] h-[24svh]">
             <ShapesField />
           </div>
-          <div className="relative mb-[26svh]">
-          <p className="t-mono mb-6 opacity-60">Contact</p>
-          <a
-            href={PROFILE.contact[0].href ?? "#contact"}
-            data-cursor="Écrire"
-            data-scramble-root
-            className="skewy relative block text-[clamp(56px,13vw,220px)] font-[200] uppercase leading-[0.85] tracking-[-0.03em] [font-stretch:125%]"
-          >
-            <Split text="Écrire" />
-          </a>
+          <div className="relative mb-[22svh] max-md:mb-[12svh]">
+            <p className="t-mono mb-5 opacity-60">Contact</p>
+            <h2 className="skewy mb-10 text-[clamp(36px,6vw,104px)] font-[200] uppercase leading-[0.9] tracking-[-0.03em] [font-stretch:125%]">
+              <Split text="Me contacter" />
+            </h2>
+            <div className="key-grid grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-6">
+              {PROFILE.contact.map((c, i) => (
+                <Key3D
+                  key={c.label}
+                  index={i}
+                  label={c.label}
+                  sub={c.value ?? (c.label === "CV" ? "Bientôt disponible" : "À renseigner")}
+                  href={c.href}
+                  download={c.label === "CV"}
+                />
+              ))}
+            </div>
           </div>
-          <div className="t-mono relative mt-10 flex flex-wrap justify-between gap-6 border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)] pt-5">
-            {PROFILE.contact.map((c) =>
-              c.href ? (
-                <a key={c.label} href={c.href} data-scramble-root className="hover:opacity-60">
-                  <Scramble text={c.label} />
-                </a>
-              ) : (
-                <span key={c.label} className="opacity-45">
-                  {c.label} — à renseigner
-                </span>
-              ),
-            )}
-            <span className="opacity-45">© {new Date().getFullYear()} Yanis</span>
+          <div className="t-mono relative flex flex-wrap justify-between gap-6 border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)] pt-5">
+            <span className="opacity-60">© {new Date().getFullYear()} Yanis Kacha</span>
+            <button type="button" onClick={() => goSection("hero")} className="opacity-60 hover:opacity-100" data-cursor="Haut">
+              Retour en haut ↑
+            </button>
           </div>
         </div>
       </section>

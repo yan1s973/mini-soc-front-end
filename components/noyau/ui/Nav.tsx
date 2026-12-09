@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CERTS_READY } from "@/content/certifications";
 import { PROFILE } from "@/content/profile";
 import { sound } from "@/lib/sound";
 import { Roll } from "./Roll";
@@ -11,7 +12,7 @@ import { wipeTo } from "./Transition";
 const LINKS: [id: string, label: string, page?: string][] = [
   ["profil", "Profil"],
   ["projets", "Projets"],
-  ["certifications", "Certifications", "/certifications"],
+  ["certifications", "Certifications", CERTS_READY ? "/certifications" : undefined],
   ["experiences", "Expériences"],
   ["autres", "Autres"],
   ["contact", "Contact"],
