@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { CHAPTERS } from "@/content/noyau";
-import { featured, numberOf, type Releve } from "@/content/projects";
+import { numberOf, type Releve } from "@/content/projects";
 import { nlive } from "@/lib/noyau";
 import { ArchDiagram } from "@/components/ui/ArchDiagram";
 import { MediaSlot } from "./Media";
@@ -20,11 +20,6 @@ const LOOK: Record<string, { state: number; invert: number }> = {
 /** Fiche projet. Tout champ vide est affiché comme tel — rien n'est inventé. */
 export function CaseStudy({ r }: { r: Releve }) {
   const ch = CHAPTERS.find((c) => c.id === r.discipline)!;
-  const feat = featured();
-  const list = feat.some((x) => x.slug === r.slug) ? feat : [r, ...feat];
-  const i = list.findIndex((x) => x.slug === r.slug);
-  const prev = list[(i - 1 + list.length) % list.length];
-  const next = list[(i + 1) % list.length];
   const code = numberOf(r);
   const cat = r.category ?? ch.title;
 
@@ -160,26 +155,6 @@ export function CaseStudy({ r }: { r: Releve }) {
         </section>
         )}
 
-        <nav aria-label="Projets voisins" className="mt-10 grid grid-cols-2 border-t border-current">
-          {[prev, next].map((p, k) => (
-            <a
-              key={p.slug + k}
-              href={`/projets/${p.slug}`}
-              data-cursor={k ? "Suivant" : "Précédent"}
-              data-scramble-root
-              onClick={(e) => {
-                e.preventDefault();
-                wipeTo(`/projets/${p.slug}`, e);
-              }}
-              className={`group py-10 ${k ? "text-right" : ""}`}
-            >
-              <span className="t-mono opacity-60">{k ? "Suivant" : "Précédent"}</span>
-              <span className="mt-3 block text-[clamp(22px,3vw,44px)] font-[300] uppercase [font-stretch:125%]">
-                <Scramble text={`${numberOf(p)} ${p.title ?? "Projet à venir"}`} />
-              </span>
-            </a>
-          ))}
-        </nav>
       </article>
     </main>
   );
