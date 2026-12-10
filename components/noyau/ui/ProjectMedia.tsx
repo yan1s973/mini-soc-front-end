@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Extrait l'identifiant d'une vidéo YouTube (lien complet, youtu.be ou identifiant seul). */
 function youtubeId(v: string) {
@@ -27,9 +27,22 @@ function Pending({ label, sub, ratio = "aspect-video" }: { label: string; sub: s
  * le lecteur (lourd) ne se charge qu'au clic. Fichier local : <video> sans
  * préchargement.
  */
-export function VideoSlot({ title, youtube, file }: { title: string; youtube?: string | null; file?: string | null }) {
+export function VideoSlot({
+  title,
+  youtube,
+  file,
+  loop = false,
+}: {
+  title: string;
+  youtube?: string | null;
+  file?: string | null;
+  /** vidéo muette : lecture automatique en boucle, comme un visuel animé */
+  loop?: boolean;
+}) {
   const [playing, setPlaying] = useState(false);
   const id = youtube ? youtubeId(youtube) : null;
+
+  if (id && loop) return <LoopVideo id={id} title={title} />;
 
   if (id)
     return (
@@ -86,6 +99,73 @@ export function Presentation({ src, title }: { src: string | null | undefined; t
       >
         Ouvrir en plein écran ↗
       </a>
+    </div>
+  );
+}
+
+/**
+ * Boucle muette : le lecteur ne se charge que quand la vidéo approche de
+ * l'écran, puis tourne seul, sans commandes. Un lien ouvre la vidéo sur
+ * YouTube pour la voir en grand.
+ */
+function LoopVideo({ id, title }: { id: string; title: string }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "300px" });
+    if (host.current) io.observe(host.current);
+    return () => io.disconnect();
+  }, []);
+  const params = `autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1`;
+  return (
+    <div>
+      <div ref={host} className="relative aspect-video w-full overflow-hidden rounded-[14px] bg-black">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        {near && (
+          <iframe
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[112%] w-[112%] -translate-x-1/2 -translate-y-1/2"
+            src={`https://www.youtube-nocookie.com/embed/${id}?${params}`}
+            title={title}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            tabIndex={-1}
+          />
+        )}
+      </div>
+      <div className="t-mono mt-3 flex items-center justify-between opacity-70">
+        <span>{title}</span>
+        <a href={`https://youtu.be/${id}`} target="_blank" rel="noreferrer" data-cursor="YouTube" className="hover:opacity-60">
+          Voir en grand ↗
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/** Playlist YouTube (tests, démos) : un lecteur unique, chargé au clic. */
+export function PlaylistSlot({ list, title }: { list: string | null | undefined; title: string }) {
+  const [on, setOn] = useState(false);
+  const id = list ? (list.match(/[?&]list=([\w-]+)/)?.[1] ?? list) : null;
+  if (!id) return <Pending label="Playlist à venir" sub={title} />;
+  return (
+    <div className="relative aspect-video w-full overflow-hidden rounded-[14px] bg-black">
+      {on ? (
+        <iframe
+          className="absolute inset-0 h-full w-full"
+          src={`https://www.youtube-nocookie.com/embed/videoseries?list=${id}&autoplay=1&rel=0`}
+          title={title}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+        />
+      ) : (
+        <button type="button" onClick={() => setOn(true)} data-cursor="Lire" className="group placeholder absolute inset-0 !mt-0 flex h-full w-full flex-col justify-between p-5 text-left">
+          <span className="t-mono opacity-60">{title}</span>
+          <span className="flex items-end justify-between gap-4">
+            <span className="t-serif text-[clamp(20px,1.8vw,28px)] normal-case">Lancer la playlist</span>
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-[var(--fg)] text-[var(--bg)] transition-transform duration-500 group-hover:scale-110">▶</span>
+          </span>
+        </button>
+      )}
     </div>
   );
 }

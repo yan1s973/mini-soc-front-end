@@ -53,7 +53,9 @@ export interface Releve {
    * Une vidéo : `youtube` (identifiant ou lien YouTube, conseillé) ou `file`
    * (chemin d'un .mp4 dans /public). `null` partout = « à venir ».
    */
-  trailers?: { title: string; youtube?: string | null; file?: string | null }[] | null;
+  trailers?: { title: string; youtube?: string | null; file?: string | null; loop?: boolean }[] | null;
+  /** playlist YouTube des tests / démos (lien complet ou identifiant « PL… ») */
+  demos?: string | null;
   /** présentation HTML autonome, dans /public (ex. "/projets/aitham/presentation.html") */
   presentation?: string | null;
 }
@@ -88,10 +90,12 @@ export const RELEVES: Releve[] = [
     summary: "Une IA qui génère des sites web, tout simplement.",
     thumbnail: "/projets/aitham.webp",
     trailers: [
-      { title: "Trailer 1", youtube: null },
-      { title: "Trailer 2", youtube: null },
+      { title: "Trailer 1", youtube: "https://youtu.be/stgXpiFV7Iw", loop: true },
+      { title: "Trailer 2", youtube: "https://youtu.be/J5Etol6v6cI", loop: true },
     ],
-    presentation: null,
+    // lien de playlist reçu incomplet : à remplacer par le lien complet
+    demos: null,
+    presentation: "/projets/aitham/presentation.html",
   },
   empty("software-02", "software"),
   empty("software-03", "software"),

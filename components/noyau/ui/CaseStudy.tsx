@@ -6,7 +6,7 @@ import { numberOf, type Releve } from "@/content/projects";
 import { nlive } from "@/lib/noyau";
 import { ArchDiagram } from "@/components/ui/ArchDiagram";
 import { MediaSlot } from "./Media";
-import { Presentation, VideoSlot } from "./ProjectMedia";
+import { PlaylistSlot, Presentation, VideoSlot } from "./ProjectMedia";
 import { Scramble } from "./Scramble";
 import { wipeTo } from "./Transition";
 
@@ -47,7 +47,8 @@ export function CaseStudy({ r }: { r: Releve }) {
             ))}
           </div>,
         ],
-        ["Présentation & démo", <Presentation key="p" src={r.presentation} title={r.title ?? "Projet"} />],
+        ["Tests & démos", <PlaylistSlot key="d" list={r.demos} title={`Playlist — ${r.title ?? "projet"}`} />],
+        ["Présentation", <Presentation key="p" src={r.presentation} title={r.title ?? "Projet"} />],
       ]
     : [
     ["Problème", r.problem],
