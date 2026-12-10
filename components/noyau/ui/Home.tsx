@@ -220,10 +220,7 @@ export function NoyauHome() {
           <h2 className="skewy text-[clamp(44px,8.6vw,165px)] font-[300] uppercase leading-[0.82] tracking-[-0.03em] [font-stretch:125%]">
             <Split text="Mes projets" />
           </h2>
-          <div className="t-mono flex flex-col items-end gap-3 pt-3 text-right">
-            <span className="outline-num text-[clamp(40px,5vw,84px)]">{String(featured().length).padStart(2, "0")}</span>
-            <span className="arrow-loop text-[28px] leading-none">↘</span>
-          </div>
+          <span className="arrow-loop t-mono pt-3 text-[28px] leading-none">↘</span>
         </header>
         <div className="grid grid-cols-1 gap-x-[3vw] gap-y-[12svh] md:grid-cols-2">
           {featured().map((r, k) => {
@@ -341,20 +338,12 @@ export function NoyauHome() {
               </p>
               <p className="mt-5 text-[clamp(22px,2.3vw,38px)] uppercase leading-[1] [font-stretch:115%]">{FREELANCE.title}</p>
               <p className="mt-6 max-w-[52ch] text-[16px] leading-[1.65] opacity-85">{FREELANCE.summary}</p>
-              <ul className="t-mono mt-8 flex max-w-[34rem] flex-col">
-                {FREELANCE.points.map((pt) => (
-                  <li key={pt} className="flex justify-between border-b border-[color-mix(in_srgb,var(--fg)_20%,transparent)] py-3">
-                    <span>{pt}</span>
-                    <span className="opacity-50">●</span>
-                  </li>
-                ))}
-              </ul>
               <a
                 href={FREELANCE.instagram.url}
                 target="_blank"
                 rel="noreferrer"
                 data-cursor="Instagram"
-                className="pill-btn roll-root mt-10 inline-flex items-center gap-3 rounded-full bg-[var(--fg)] px-6 py-3 text-[var(--bg)]"
+                className="pill-btn roll-root mt-8 inline-flex items-center gap-3 rounded-full bg-[var(--fg)] px-6 py-3 text-[var(--bg)]"
               >
                 <Roll text={`@${FREELANCE.instagram.handle}`} />
                 <span aria-hidden="true">↗</span>

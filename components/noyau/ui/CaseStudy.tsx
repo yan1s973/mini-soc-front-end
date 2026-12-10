@@ -93,7 +93,9 @@ export function CaseStudy({ r }: { r: Releve }) {
         <p className="t-mono opacity-60">
           Projet {code} — {cat}
         </p>
-        <h1 className="mt-5 text-[clamp(40px,6.4vw,112px)] font-[300] uppercase leading-[0.9] tracking-[-0.02em] [font-stretch:125%]">
+        <h1
+          style={{ fontSize: `clamp(34px, min(6.4vw, ${(48 / (Math.max(...(r.title ?? "Projet à venir").split(" ").map((w) => w.length)) * 0.9)).toFixed(2)}vw), 112px)` }}
+          className="mt-5 font-[300] uppercase leading-[0.9] tracking-[-0.02em] [font-stretch:125%]">
           <span className="split" aria-label={r.title ?? "Projet à venir"}>
             {(r.title ?? "Projet à venir").split(" ").map((w, wi) => (
               <span key={wi} className="split-w" aria-hidden="true">

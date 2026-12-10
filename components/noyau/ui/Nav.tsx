@@ -45,7 +45,7 @@ export function Nav() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-[70] flex items-center justify-between px-[var(--gutter)] py-[calc(var(--gutter)*0.7)] text-[var(--fg)]">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex items-center justify-between [&>*]:pointer-events-auto px-[var(--gutter)] py-[calc(var(--gutter)*0.7)] text-[var(--fg)]">
         <a href="/" onClick={go("hero")} data-scramble-root className="t-wide text-[15px] font-[600] tracking-[0.36em]">
           <Scramble text="Yanis Kacha" />
         </a>
