@@ -359,8 +359,8 @@ export function NoyauHome() {
 
       {/* ------------------------------------------------ 05 autres */}
       <section ref={reg(5)} id="autres" className="relative overflow-hidden px-[var(--gutter)] py-[24svh]">
-        <OutlineBand rows={["Open source", "Recherche", "Compétition"]} />
-        <div className="relative z-[1] md:ml-auto md:max-w-[min(56rem,50vw)]" data-slide="right">
+        <OutlineBand rows={["Compétitions", "Langues", "Recherche"]} />
+        <div className="relative z-[1] md:ml-auto md:max-w-[min(76rem,70vw)]" data-slide="right">
           <div className="flex items-baseline gap-5 md:flex-row-reverse">
             <span className="outline-num text-[clamp(90px,15vw,240px)]">05</span>
             <span className="t-mono opacity-60">Signaux</span>
@@ -370,27 +370,48 @@ export function NoyauHome() {
           </h2>
           <div className="mt-14 grid grid-cols-1 border-l border-t border-[color-mix(in_srgb,var(--fg)_35%,transparent)] sm:grid-cols-2">
             {EXTRAS.map((x) => (
-              <div key={x.title} className="flex min-h-[18rem] flex-col justify-between border-b border-r border-[color-mix(in_srgb,var(--fg)_35%,transparent)] p-6">
-                <p className="t-mono opacity-60">{x.title}</p>
-                {x.figure ? (
-                  <p className="my-6">
-                    <span
-                      className="count block text-[clamp(56px,6vw,110px)] font-[200] leading-none tabular-nums [font-stretch:125%]"
-                      data-value={x.figure.value ?? ""}
-                    >
-                      {x.figure.value === null ? "—" : "0"}
+              <div
+                key={x.title}
+                className={`flex min-h-[16rem] flex-col gap-8 border-b border-r border-[color-mix(in_srgb,var(--fg)_35%,transparent)] p-6 ${x.wide ? "sm:col-span-2" : ""}`}
+              >
+                <p className="t-mono flex items-center justify-between gap-4">
+                  <span className="opacity-60">{x.title}</span>
+                  {x.status ? (
+                    <span className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+                      <span className="inline-block h-[7px] w-[7px] rounded-full bg-[#c8ff2e]" />
+                      {x.status}
                     </span>
-                    <span className="t-mono mt-2 block opacity-60">{x.figure.label}</span>
-                  </p>
-                ) : null}
-                {x.items ? (
-                  <ul className="flex flex-col gap-2 text-[15px] opacity-85">
-                    {x.items.map((it, k) => (
-                      <li key={k}>— {it}</li>
+                  ) : null}
+                </p>
+                {x.entries ? (
+                  <div className={`grid flex-1 grid-cols-1 gap-8 ${x.wide ? (x.entries.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2") : ""}`}>
+                    {x.entries.map((e) => (
+                      <div key={e.label} className="flex flex-col">
+                        {e.figure ? (
+                          <p className="mb-3 flex items-baseline text-[clamp(52px,5.4vw,100px)] font-[200] leading-none tabular-nums [font-stretch:125%]">
+                            {e.figure.prefix}
+                            <span className="count" data-value={e.figure.value}>
+                              0
+                            </span>
+                            <span className="ml-1 text-[0.42em] opacity-70">{e.figure.suffix}</span>
+                          </p>
+                        ) : null}
+                        <p className="text-[clamp(18px,1.6vw,26px)] uppercase leading-[1.05] [font-stretch:115%]">{e.label}</p>
+                        {e.text ? <p className="mt-3 max-w-[46ch] text-[15px] leading-[1.6] opacity-80">{e.text}</p> : null}
+                        {e.href !== undefined ? (
+                          e.href ? (
+                            <a href={e.href} target="_blank" rel="noreferrer" data-cursor="GitHub" className="t-mono mt-4 self-start hover:opacity-60">
+                              Voir sur GitHub ↗
+                            </a>
+                          ) : (
+                            <p className="placeholder mt-4 self-start">Lien à venir</p>
+                          )
+                        ) : null}
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 ) : (
-                  <p className="placeholder self-start">À compléter</p>
+                  <p className="placeholder mt-auto self-start">À compléter</p>
                 )}
               </div>
             ))}
