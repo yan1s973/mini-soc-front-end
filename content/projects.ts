@@ -93,8 +93,7 @@ export const RELEVES: Releve[] = [
       { title: "Trailer 1", youtube: "https://youtu.be/stgXpiFV7Iw", loop: true },
       { title: "Trailer 2", youtube: "https://youtu.be/J5Etol6v6cI", loop: true },
     ],
-    // lien de playlist reçu incomplet : à remplacer par le lien complet
-    demos: null,
+    demos: "PLBjaoHrlkX_c",
     presentation: "/projets/aitham/presentation.html",
   },
   empty("software-02", "software"),
