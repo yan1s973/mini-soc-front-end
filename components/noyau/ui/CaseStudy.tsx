@@ -41,13 +41,13 @@ export function CaseStudy({ r }: { r: Releve }) {
     ? [
         [
           r.trailers && r.trailers.length > 1 ? "Trailers" : "Trailer",
-          <div key="t" className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div key="t" className={`grid grid-cols-1 gap-6 ${(r.trailers?.length ?? 0) > 1 ? "md:grid-cols-2" : ""}`}>
             {(r.trailers ?? []).map((t) => (
               <VideoSlot key={t.title} {...t} />
             ))}
           </div>,
         ],
-        ["Tests & démos", <PlaylistSlot key="d" list={r.demos} title={`Playlist — ${r.title ?? "projet"}`} />],
+        ["Tests & démos", <PlaylistSlot key="d" list={r.demos} title={`Tests — ${r.title ?? "projet"}`} />],
         ["Présentation", <Presentation key="p" src={r.presentation} title={r.title ?? "Projet"} />],
       ]
     : [

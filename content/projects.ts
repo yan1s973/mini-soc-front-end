@@ -54,7 +54,7 @@ export interface Releve {
    * (chemin d'un .mp4 dans /public). `null` partout = « à venir ».
    */
   trailers?: { title: string; youtube?: string | null; file?: string | null; loop?: boolean }[] | null;
-  /** playlist YouTube des tests / démos (lien complet ou identifiant « PL… ») */
+  /** tests / démos : playlist YouTube (lien ou identifiant « PL… ») ou vidéo seule */
   demos?: string | null;
   /** présentation HTML autonome, dans /public (ex. "/projets/aitham/presentation.html") */
   presentation?: string | null;
@@ -98,13 +98,23 @@ export const RELEVES: Releve[] = [
   },
   empty("software-02", "software"),
   empty("software-03", "software"),
-  { ...empty("cyber-01", "cyber"), featured: true },
+  {
+    ...empty("cyber-01", "cyber"),
+    featured: true,
+    title: "DataOracle",
+    category: "Data",
+    summary: "Une plateforme MLOps qui prédit, surveille et réentraîne son modèle en temps réel.",
+    thumbnail: "/projets/dataoracle.webp",
+    trailers: [{ title: "Trailer", youtube: "https://youtu.be/vJXTuc_6sik", loop: true }],
+    demos: "https://youtu.be/f0CqIILZnyI",
+    presentation: "/projets/dataoracle/presentation.html",
+  },
   empty("cyber-02", "cyber"),
   empty("cyber-03", "cyber"),
   { ...empty("cloud-01", "cloud"), featured: true },
   empty("cloud-02", "cloud"),
   empty("cloud-03", "cloud"),
-  { ...empty("lab-01", "lab"), featured: true },
+  { ...empty("lab-01", "lab"), featured: true, category: "OS et IA" },
   empty("lab-02", "lab"),
 ];
 

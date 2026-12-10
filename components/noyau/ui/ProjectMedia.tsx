@@ -145,6 +145,8 @@ function LoopVideo({ id, title }: { id: string; title: string }) {
 /** Playlist YouTube (tests, démos) : un lecteur unique, chargé au clic. */
 export function PlaylistSlot({ list, title }: { list: string | null | undefined; title: string }) {
   const [on, setOn] = useState(false);
+  // une vidéo seule (youtu.be/…) plutôt qu'une playlist
+  if (list && !/list=|^PL/.test(list) && youtubeId(list)) return <VideoSlot title={title} youtube={list} />;
   const id = list ? (list.match(/[?&]list=([\w-]+)/)?.[1] ?? list) : null;
   if (!id) return <Pending label="Playlist à venir" sub={title} />;
   return (
