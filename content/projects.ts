@@ -118,8 +118,7 @@ export const RELEVES: Releve[] = [
     category: "Cybersécurité",
     summary: "Un mini centre de sécurité : il collecte les événements des machines, détecte les comportements suspects et fait analyser chaque alerte par une IA locale.",
     thumbnail: "/projets/minisoc.webp",
-    // trailer pas encore réalisé
-    trailers: [{ title: "Trailer", youtube: null }],
+    trailers: [{ title: "Trailer", youtube: "https://youtu.be/kbJac8WqSbU", loop: true }],
     demos: "https://youtu.be/9oryzVpzXlQ",
     presentation: "/projets/minisoc/presentation.html",
   },

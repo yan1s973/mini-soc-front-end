@@ -51,9 +51,9 @@ export const EXTRAS: Extra[] = [
     title: "Recherches documentaires",
     wide: true,
     entries: [
-      { label: "Recherche 1", href: null },
-      { label: "Recherche 2", href: null },
-      { label: "Recherche 3", href: null },
+      { label: "Architecture AWS sécurisée et scalable", href: "https://github.com/yan1s973/aws-secure-scalable-architecture" },
+      { label: "Détection d'intrusion par ML (UNSW-NB15)", href: "https://github.com/yan1s973/ml-intrusion-detection-unsw-nb15" },
+      { label: "Étude RAG & LLM", href: "https://github.com/yan1s973/rag-llm-study" },
     ],
   },
 ];
